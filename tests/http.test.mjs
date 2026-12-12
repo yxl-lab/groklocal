@@ -264,3 +264,21 @@ test('file links and a replaced output directory never redirect reads or open re
   assert.ok(list.status >= 400 && file.status >= 400 && open.status >= 400)
   assert.deepEqual(opened, [])
 })
+
+test('starting and cancelling an install is authenticated and never accepts arbitrary model URLs', async (t) => {
+  const actions = []
+  const { call } = await fixture(t, {
+    engine: {
+      async install(...args) {
+        actions.push(['start', ...args])
+      },
+      async cancelInstall(...args) {
+        actions.push(['cancel', ...args])
+      }
+    }
+  })
+  assert.equal((await call('install', { url: 'https://invalid.test' })).status, 202)
+  assert.equal((await call('cancel-install', {}, { authorization: 'wrong' })).status, 401)
+  assert.equal((await call('cancel-install', {})).status, 200)
+  assert.deepEqual(actions, [['start'], ['cancel']])
+})

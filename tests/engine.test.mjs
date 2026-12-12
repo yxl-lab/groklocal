@@ -27,6 +27,8 @@ async function fixture(t, reply) {
         result = {
           models: [
             { name: 'qwen:3b' },
+            { name: 'qwen:3b' },
+            null,
             { name: 'mistral:cloud' },
             { name: 'qwen3-32b-cloud' },
             { name: 'local-alias', remote_host: 'https://example.invalid' },
@@ -154,6 +156,7 @@ test('invalid runtime download fails verification and leaves no executable behin
   assert.deepEqual(await readdir(join(dataDir, 'runtime')), [])
   const status = await engine.status()
   assert.equal(status.error, 'install_failed')
+  assert.deepEqual(status.installIssue, { stage: 'runtime', reason: 'checksum' })
   assert.equal(status.progress, undefined)
 })
 
@@ -179,3 +182,76 @@ if (process.env.GROKLOCAL_TEST_DIR) {
     }
   )
 }
+
+test('failed downloads distinguish network, integrity and storage errors, and never leave partial data', async (t) => {
+  const { engine, dataDir } = await fixture(t)
+  if (!(await engine.status()).supported) return t.skip('Managed downloads only run on macOS')
+  const failures = [
+    [new Error('download_failed'), 'network'],
+    [Object.assign(new Error('write failed'), { code: 'ENOSPC' }), 'disk'],
+    [Object.assign(new Error('denied'), { code: 'EACCES' }), 'permissions'],
+    [new TypeError('fetch failed'), 'network']
+  ]
+  const request = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('Blocked page', { status: 403 })
+  )
+  for (const [error, reason] of failures) {
+    if (error.message !== 'download_failed')
+      request.mock.mockImplementation(async () => {
+        throw error
+      })
+    await assert.rejects(engine.install(), /install_failed/)
+    const status = await engine.status()
+    assert.equal(status.progress, undefined)
+    assert.deepEqual(status.installIssue, { stage: 'runtime', reason })
+    assert.deepEqual(await readdir(join(dataDir, 'runtime')), [])
+  }
+})
+
+test('a stalled download can time out, restart once across duplicate requests, and cancel cleanly', async (t) => {
+  const { engine, dataDir } = await fixture(t)
+  if (!(await engine.status()).supported) return t.skip('Managed downloads only run on macOS')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let started = Promise.withResolvers()
+  const request = t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
+    started.resolve()
+    return new Promise((resolve, reject) =>
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    )
+  })
+  const attempt = engine.install()
+  await started.promise
+  t.mock.timers.tick(45_001)
+  await assert.rejects(attempt, /install_failed/)
+  assert.deepEqual((await engine.status()).installIssue, { stage: 'runtime', reason: 'timeout' })
+  started = Promise.withResolvers()
+  const second = engine.install()
+  const duplicate = engine.install()
+  await started.promise
+  const status = await engine.status()
+  assert.deepEqual(status.progress, { label: 'runtime', percent: 0 })
+  assert.equal(status.error, undefined)
+  assert.equal(status.installIssue, undefined)
+  assert.equal(request.mock.callCount(), 2)
+  await engine.cancelInstall()
+  await Promise.all([second, duplicate])
+  await engine.cancelInstall()
+  assert.equal((await engine.status()).progress, undefined)
+  assert.equal((await engine.status()).installIssue, undefined)
+  assert.deepEqual(await readdir(join(dataDir, 'runtime')), [])
+})
+
+test('both model protocols report partial answers on hitting the output limit', async (t) => {
+  const { engine } = await fixture(t, (options) =>
+    options.port === 11434
+      ? '{"message":{"content":"half"},"done":true,"done_reason":"length"}'
+      : 'data: {"choices":[{"delta":{"content":"half"},"finish_reason":"length"}]}'
+  )
+  for (const model of ['ollama/qwen:3b', 'lmstudio/org/model']) {
+    const response = engine.chat({ model, messages })
+    assert.deepEqual(await response.next(), { value: 'half', done: false })
+    await assert.rejects(response.next(), /GENERATION_LIMIT/)
+  }
+})

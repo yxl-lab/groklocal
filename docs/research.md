@@ -9,7 +9,7 @@
 | 参考流程 | groklocal v0.1 的实现 | 使用上的差异 |
 | --- | --- | --- |
 | [助手与记忆](https://docs.grok.com/grok-bot/bots) | 每个助手有头像、职责、指令、可编辑记忆和可选资料目录 | 记忆由用户维护，避免静默写入推测性事实 |
-| [消息与协作](https://docs.grok.com/grok-bot/chat-and-collaboration) | 左侧管理助手与历史，中间展示流式回复，右侧展示本机状态、待审批文件和任务。群聊支持 @ 指定成员 | 群聊按顺序调用模型，不会自行无限转派。仅支持文本附件 |
+| [消息与协作](https://docs.grok.com/grok-bot/chat-and-collaboration) | 侧栏管理助手、历史和任务，中间展示流式回复，右上角展示本机状态和待审批文件。群聊支持 @ 指定成员 | 群聊按顺序调用模型，不会自行无限转派。仅支持文本附件 |
 | [技能与自动化](https://docs.grok.com/grok-bot/skills-routines-and-automations) | 保存指令为技能，复制到定时任务，支持手动执行、暂停、恢复 | 采用本地日历时间，无第三方事件触发。错过多次只补跑一次 |
 | [审批和隐私](https://docs.grok.com/grok-bot/approvals-security-and-privacy) | 模型只提出文件内容，用户批准后应用以新文件写入专用目录 | 不开放任意路径写入、命令执行、账号登录或外部消息发送 |
 | [托管电脑和应用](https://grok.com/product/bot) | 真实本机文件夹的有限只读接入，使用本地模型处理资料 | 没有远程桌面、第三方应用市场、在线会议或跨设备控制。关机时工作暂停 |
@@ -22,6 +22,6 @@ Electron 主进程启动本机 HTTP 服务，使用随机端口和按次生成�
 
 ## English summary
 
-The [official desktop deployment guide](https://docs.grok.com/grok-bot/deployment) separates the interaction client from a hosted computer. groklocal brings both roles onto one machine. Its scope covers bot profiles, explicit memory, sequential group replies, reusable instructions, scheduled work, read-only local sources, and approval before Markdown export. The right panel reports local state. It does not represent a remote desktop.
+The [official desktop deployment guide](https://docs.grok.com/grok-bot/deployment) separates the interaction client from a hosted computer. groklocal brings both roles onto one machine. Its scope covers bot profiles, explicit memory, sequential group replies, reusable instructions, scheduled work, read-only local sources, and approval before Markdown export. Model status and pending file reviews appear in the upper-right corner.
 
 Local operation trades continuous cloud availability for control over inference and files. Work pauses when the machine sleeps or the app quits. The starter model prioritizes a small download. Output quality depends on the selected model. Voice, external app integrations, autonomous screen operation and multi-device accounts remain outside this version.

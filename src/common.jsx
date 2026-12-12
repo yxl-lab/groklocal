@@ -1,5 +1,16 @@
 import React, { useContext, createContext, useEffect, useRef } from 'react'
-import { X, LoaderCircle } from 'lucide-react'
+import {
+  X,
+  LoaderCircle,
+  Orbit,
+  Aperture,
+  Shapes,
+  CodeXml,
+  Fingerprint,
+  Compass,
+  Feather,
+  Blocks
+} from 'lucide-react'
 import Markdown from 'react-markdown'
 import gfm from 'remark-gfm'
 
@@ -20,16 +31,15 @@ export function Icon({ label, icon: I, onClick, active = false, className = '', 
     </button>
   )
 }
-export function Avatar({ bot, size = 34 }) {
+const symbols = [Orbit, Aperture, Shapes, CodeXml, Fingerprint, Compass, Feather, Blocks]
+
+export function Avatar({ bot, size = 17 }) {
+  const id = bot?.avatar ?? 0
+  const Mark = symbols[id] || Orbit
   return (
-    <img
-      className="avatar"
-      src={'/bots/' + (bot?.avatar ?? 0) + '.svg'}
-      width={size}
-      height={size}
-      alt=""
-      draggable="false"
-    />
+    <span className={'avatar mark-' + id} style={{ width: size, height: size }} aria-hidden="true">
+      <Mark />
+    </span>
   )
 }
 export function Faces({ bots, size }) {
@@ -42,16 +52,18 @@ export function Faces({ bots, size }) {
   )
 }
 export function Dialog({ title, children, wide }) {
-  const { close, t } = useApp()
+  const { close, t, toast } = useApp()
   const ref = useRef()
   useEffect(() => {
     const el = ref.current
     el.showModal()
+    el.querySelector('[data-autofocus]')?.focus({ preventScroll: true })
     return () => el.close()
   }, [])
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       className={wide ? 'wide' : ''}
       onCancel={close}
       onClick={(e) => {
@@ -64,6 +76,11 @@ export function Dialog({ title, children, wide }) {
           <Icon label={t('关闭', 'Close')} icon={X} onClick={close} />
         </header>
         <div className="dialog-body">{children}</div>
+        {toast && (
+          <div role="status" className="toast">
+            {toast}
+          </div>
+        )}
       </div>
     </dialog>
   )

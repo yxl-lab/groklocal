@@ -1,12 +1,14 @@
 import { app, BrowserWindow, shell, session, Menu, dialog } from 'electron'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { start } from '../server/start.mjs'
 
 const mac = process.platform === 'darwin'
 app.setName('groklocal')
 app.setPath(
   'userData',
-  (!app.isPackaged && process.env.GROKLOCAL_DATA) || join(app.getPath('appData'), 'groklocal')
+  process.env.GROKLOCAL_DATA
+    ? resolve(process.env.GROKLOCAL_DATA)
+    : join(app.getPath('appData'), 'groklocal')
 )
 let win,
   service,

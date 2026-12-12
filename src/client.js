@@ -110,12 +110,16 @@ export function explain(code, t) {
       START_IN_PAST: t('单次任务的开始时间应在未来', 'Choose a future start time for a one-time routine.'),
       TOO_LARGE: t('内容过长，请缩短后重试', 'Content too long. Shorten it and try again.'),
       FILE: t(
-        '最多 5 个 UTF-8 文本文件，每个不超过 64,000 字，总共不超过 128,000 字',
-        'Attach up to 5 UTF-8 text files, 64,000 characters each and 128,000 total.'
+        '最多 5 个非空 UTF-8 文本文件，每个不超过 64,000 字，总共不超过 128,000 字',
+        'Attach up to 5 non-empty UTF-8 text files, 64,000 characters each and 128,000 total.'
       ),
       INTERRUPTED: t('回复已中断', 'Response interrupted.'),
       STOPPED: t('生成已停止', 'Generation stopped.'),
       IO_ERROR: t('无法保存，请检查磁盘和权限', 'Could not save. Check disk space and permissions.'),
+      GENERATION_LIMIT: t(
+        '达到输出上限，请让助手分段生成。',
+        'Output limit reached. Ask for a shorter answer or split the task.'
+      ),
       GENERATION_FAILED: t(
         '生成失败，请检查本地模型或缩短上下文',
         'Generation failed. Check your model or shorten the context.'

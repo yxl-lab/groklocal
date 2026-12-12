@@ -17,7 +17,12 @@ try {
   if (mac) {
     const set = join(dir, 'groklocal.iconset')
     await mkdir(set)
-    const svg = await readFile('public/logo.svg')
+    const mark = await readFile('public/logo.svg', 'utf8')
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
+      '<rect x="10" y="10" width="108" height="108" rx="25" fill="#fcfcfc" stroke="#dedfe2"/>' +
+      mark.replace('<svg ', '<svg x="27" y="27" width="74" height="74" ') +
+      '</svg>'
     for (const size of [16, 32, 128, 256, 512])
       for (const scale of [1, 2]) {
         const png = new Resvg(svg, { fitTo: { mode: 'width', value: size * scale } }).render().asPng()

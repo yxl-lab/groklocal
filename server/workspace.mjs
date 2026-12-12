@@ -203,7 +203,8 @@ export function createWorkspace(dataDir, engine) {
       const unavailable = ['NO_MODEL', 'model_unavailable', 'invalid_model'].includes(error.message)
       if (answer) {
         if (unavailable) answer.error = 'NO_MODEL'
-        else if (['context_too_long', 'IO_ERROR'].includes(error.message)) answer.error = error.message
+        else if (['context_too_long', 'IO_ERROR', 'GENERATION_LIMIT'].includes(error.message))
+          answer.error = error.message
         else answer.error = 'GENERATION_FAILED'
       }
     } finally {
@@ -234,6 +235,7 @@ export function createWorkspace(dataDir, engine) {
     const now = Date.now()
     const question = { id: randomUUID(), role: 'user', content, createdAt: now }
     if (attachments.length) question.attachments = attachments
+    question.createFile = createFile
     if (skill) question.skillId = skill.id
     if (routine) {
       routine.lastRun = now

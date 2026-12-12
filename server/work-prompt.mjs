@@ -39,10 +39,15 @@ function clip(text, budget) {
 }
 
 export function responders(bots, content) {
-  const mentioned = bots.filter((bot) => {
-    const escaped = bot.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return new RegExp('(?:^|[^a-zA-Z0-9_.])@' + escaped + '(?![a-zA-Z0-9_])', 'iu').test(content)
-  })
+  // Prefer the whole name when a group contains both "Nova" and "Nova Two".
+  const names = bots
+    .map((bot) => bot.name)
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')
+  const expression = new RegExp('(?<![a-zA-Z0-9_.])[@＠](' + names + ')(?![a-zA-Z0-9_])', 'giu')
+  const targets = new Set(Array.from(content.matchAll(expression), (match) => match[1].toLowerCase()))
+  const mentioned = bots.filter((bot) => targets.has(bot.name.toLowerCase()))
   return mentioned.length ? mentioned : bots
 }
 
@@ -109,16 +114,26 @@ export function promptFor({ bot, bots, chat, question, skill, language, createFi
   const current = input.join('\n\n')
   let remaining = 11900 - cost(system) - cost(current)
   const history = []
+  // Some model templates require strictly alternating roles. Keep complete
+  // turns only and combine replies to one question into one assistant turn.
+  let answers = []
   for (let i = index - 1; i >= 0 && history.length < 30 && remaining > 200; i--) {
     const message = chat.messages[i]
-    if (message.error || (!message.content && !message.attachments?.length)) continue
+    if (message.role === 'assistant') {
+      if ((!message.error || message.error === 'GENERATION_LIMIT') && message.content)
+        answers.unshift(answerOf(message))
+      continue
+    }
+    if (!answers.length) continue
     const context = [
-      answerOf(message),
+      message.content,
       ...(message.attachments ?? []).map((f) => `[${f.name}] ${f.text}`)
     ].join('\n')
-    const content = clip(context, Math.min(remaining, 2200))
-    history.unshift({ role: message.role, content })
-    remaining -= cost(content) + 20
+    const prompt = clip(context, Math.min(Math.floor(remaining / 2), 2200))
+    const answer = clip(answers.join('\n\n'), Math.min(remaining - cost(prompt) - 40, 2200))
+    history.unshift({ role: 'user', content: prompt }, { role: 'assistant', content: answer })
+    remaining -= cost(prompt) + cost(answer) + 40
+    answers = []
   }
   return [{ role: 'system', content: system }, ...history, { role: 'user', content: current }]
 }

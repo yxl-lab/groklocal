@@ -35,6 +35,8 @@ function localRequest(endpoint, path, signal, payload) {
 function localModel(row) {
   // Ollama can list remote models under locally created aliases.
   return (
+    row &&
+    typeof row === 'object' &&
     !row.remote_host &&
     !row.remote_model &&
     !row.remote &&
@@ -58,10 +60,14 @@ async function discover(endpoint, path) {
     }
     const result = JSON.parse(body)
     const rows = endpoint === ollama ? result.models : result.data
-    return rows
-      .filter(localModel)
-      .map((row) => (endpoint === ollama ? row.name : row.id))
-      .filter((name) => typeof name === 'string' && name.length > 0 && name.length <= 256)
+    return Array.from(
+      new Set(
+        rows
+          .filter(localModel)
+          .map((row) => (endpoint === ollama ? row.name : row.id))
+          .filter((name) => typeof name === 'string' && name.trim() && name.length <= 256)
+      )
+    )
   } catch {
     // Optional services are often offline.
     return []
@@ -105,6 +111,8 @@ async function* stream(response, native) {
         yield token
       }
       if (native ? item.done : choice?.finish_reason) {
+        if ((native ? item.done_reason : choice.finish_reason) === 'length')
+          throw new Error('GENERATION_LIMIT')
         complete = true
         break
       }
@@ -166,7 +174,12 @@ export function createEngine(dataDir) {
       yield* stream(response, native)
     } catch (cause) {
       abort.throwIfAborted()
-      if (['context_too_long', 'empty_response', 'inference_failed'].includes(cause.message)) throw cause
+      if (
+        ['context_too_long', 'empty_response', 'inference_failed', 'GENERATION_LIMIT'].includes(
+          cause.message
+        )
+      )
+        throw cause
       throw new Error('inference_failed', { cause })
     }
   }
@@ -176,5 +189,5 @@ export function createEngine(dataDir) {
     await managed.close()
   }
 
-  return { status, install: managed.install, chat, close }
+  return { status, install: managed.install, cancelInstall: managed.cancelInstall, chat, close }
 }

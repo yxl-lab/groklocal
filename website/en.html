@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>groklocal · Offline AI assistants for Mac</title>
+    <meta
+      name="description"
+      content="Four AI assistants running on your own Mac. Summarize meeting notes, plan your week, edit drafts and review code in English or Chinese. Work offline after setup."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="groklocal · Four AI assistants. One Mac." />
+    <meta
+      property="og:description"
+      content="Work with your files and schedule tasks locally. Once your model is installed, you can work offline."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="assets/desktop-en.png" />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="zh-CN" href="index.html" />
+    <link rel="alternate" hreflang="en" href="en.html" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#home"
+          ><img src="assets/logo.svg" alt="" width="29" height="29" />groklocal</a
+        >
+        <nav aria-label="Main" id="menu">
+          <a href="#assistants">Assistants</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#install">Installation</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="actions">
+          <a class="language" href="index.html" lang="zh-CN" hreflang="zh-CN"
+            ><img src="assets/language.svg" alt="" />中文</a
+          >
+          <a class="button small" href="#install">Download</a>
+          <button
+            class="toggle"
+            aria-label="Navigation menu"
+            aria-controls="menu"
+            aria-expanded="false"
+            hidden
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <h1>Four AI assistants. <wbr />One Mac.</h1>
+          <p>
+            From meeting notes to code reviews, get help right on your Mac. <br />Once you install a local
+            model, you can work offline.
+          </p>
+          <div class="cta">
+            <a class="button" href="#install"><img src="assets/download.svg" alt="" />Download for Mac</a>
+            <a class="jump" href="#assistants">Explore examples<img src="assets/down.svg" alt="" /></a>
+          </div>
+          <p class="meta">
+            v0.2.0 <span>·</span> Apple silicon <span>·</span> GitHub repository access required
+          </p>
+          <a
+            class="screen"
+            href="assets/desktop-en.png"
+            aria-label="Enlarge the groklocal desktop screenshot"
+          >
+            <img
+              src="assets/desktop-en.png"
+              width="1320"
+              height="809"
+              fetchpriority="high"
+              alt="groklocal desktop with assistants and recent conversations on the left and a message field with a local model picker in the center"
+            />
+            <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+          </a>
+        </div>
+      </section>
+      <section id="assistants" class="wrap section">
+        <h2>What’s on your mind?</h2>
+        <p class="lead">
+          Each assistant has its own instructions and memory. Bring them into a group chat when you want a
+          second opinion.
+        </p>
+        <div class="playbook">
+          <div class="picker" aria-label="Choose an assistant" hidden></div>
+          <div>
+            <article id="nova" aria-label="Nova" data-role="Planning">
+              <h3>Plan the week ahead</h3>
+              <p>
+                Give Nova your to-do list and the time you have each day. Save a useful prompt as a skill so
+                you can use it again next week.
+              </p>
+              <blockquote>
+                Fit my list into five workdays next week. Give me up to two priorities per day, leave Friday
+                afternoon for a review, and flag anything that won’t fit.
+              </blockquote>
+            </article>
+            <article id="sage" aria-label="Sage" data-role="Research">
+              <h3>Turn notes into a weekly report</h3>
+              <p>
+                Give Sage read-only access to a folder of meeting notes. Schedule a Friday recap, then open
+                the source list to check the dates against your notes.
+              </p>
+              <blockquote>
+                For each project, summarize progress, next steps, owners and deadlines. Cite a filename for
+                every item and mark any missing details as “to confirm.”
+              </blockquote>
+            </article>
+            <article id="pixel" aria-label="Pixel" data-role="Writing">
+              <h3>Write release notes for your users</h3>
+              <p>
+                Save your preferred tone in Pixel’s memory and attach the changelog. Once you’ve reviewed
+                the draft, save it as a Markdown file.
+              </p>
+              <blockquote>
+                Turn this changelog into three short release notes. Start with what people can do, then
+                explain where to find the feature. Keep the original button labels.
+              </blockquote>
+            </article>
+            <article id="atlas" aria-label="Atlas" data-role="Coding">
+              <h3>Spot gaps in your tests</h3>
+              <p>
+                Send Atlas a function and its existing tests as text. Review its suggestions before deciding
+                which changes to make and which tests to run.
+              </p>
+              <blockquote>
+                Read this code and its tests. Identify three edge cases the tests miss. For each one, give a
+                minimal input, the expected result and your reasoning.
+              </blockquote>
+            </article>
+            <div class="copy-row" hidden>
+              <button class="copy"><img src="assets/copy.svg" alt="" />Copy prompt</button>
+              <span
+                role="status"
+                data-success="Copied"
+                data-fallback="Text selected. Copy it manually."
+              ></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="privacy">
+        <div class="wrap section">
+          <h2>Your computer is the server.</h2>
+          <p class="lead">
+            With the built-in engine, your Mac handles chats, inference and scheduled work. The app requires
+            no account or API key.
+          </p>
+          <div class="principles">
+            <div>
+              <img src="assets/cpu.svg" alt="" width="26" height="26" />
+              <h3>Work offline</h3>
+              <p>
+                Download the model and engine, then disconnect. The service listens only on
+                <code>127.0.0.1</code>, so other computers on your network can’t connect directly.
+              </p>
+            </div>
+            <div>
+              <img src="assets/folder.svg" alt="" width="26" height="26" />
+              <h3>Choose what to share</h3>
+              <p>
+                Attach text files for one turn or grant read-only access to a dedicated folder. Your
+                assistant reads recent files each time it replies. Disconnect the folder at any time.
+              </p>
+            </div>
+            <div>
+              <img src="assets/check.svg" alt="" width="26" height="26" />
+              <h3>Review before saving</h3>
+              <p>
+                Check the answer before approving a Markdown export to your computer. Your chat history is
+                saved separately, so declining an export keeps the conversation intact.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="install" class="wrap section split">
+        <div>
+          <h2>Get started on Mac</h2>
+          <p class="lead">v0.2.0 prerelease <span>·</span> Apple silicon</p>
+          <a class="button" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.2.0"
+            ><img src="assets/download.svg" alt="" />Download on GitHub</a
+          >
+          <p class="notice">
+            This repository is private. Sign in to GitHub with an account that has access, or you may see a
+            404 page.
+          </p>
+        </div>
+        <ol>
+          <li>
+            <h3>Download and unzip</h3>
+            <p>
+              Find <code>groklocal-mac-arm64.zip</code> under Assets on the release page. Unzip the file,
+              drag groklocal to Applications and open it.
+            </p>
+            <p>
+              This build is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks it, follow the
+              <a href="https://github.com/yxl-lab/groklocal/blob/v0.2.0/README.en.md">source build guide</a
+              >.
+            </p>
+          </li>
+          <li>
+            <h3>Choose a local model</h3>
+            <p>
+              Click EN in the sidebar to switch to English. Choose “Set up local model”, then “Download and
+              install” for Qwen3-0.6B and llama.cpp, about 660 MB combined. If you already run Ollama or LM
+              Studio locally, you can select a model from there.
+            </p>
+          </li>
+          <li>
+            <h3>Start your first chat</h3>
+            <p>
+              Choose Nova, paste your to-do list and press Enter. The first model load can take several
+              seconds. Press <kbd>⌘</kbd> <kbd>K</kbd> to find a previous chat.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section id="faq" class="wrap section split">
+        <h2>Common questions</h2>
+        <div>
+          <details>
+            <summary>Where are my chats stored?</summary>
+            <p>
+              On macOS, the app saves chats, attachment text, settings and memory in
+              <code>~/Library/Application Support/groklocal/workspace.json</code> as plain text. Approved
+              files in the adjacent <code>outputs/</code> folder survive chat deletion. Quit the app before
+              making a backup.
+            </p>
+          </details>
+          <details>
+            <summary>Which files can an assistant read?</summary>
+            <p>
+              Attach up to five UTF-8 text files per turn. A connected folder is limited to top-level TXT,
+              MD, CSV and JSON files of up to 64 KiB each. The model receives up to 60 filenames and
+              excerpts from the five newest qualifying files. Use a dedicated folder to keep unrelated
+              sensitive data out.
+            </p>
+          </details>
+          <details>
+            <summary>Do routines run while my Mac sleeps?</summary>
+            <p>
+              Closing the window keeps routines active while your Mac is awake and the app is running. They
+              pause during sleep or after you quit the app. Each missed routine runs once when you return.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use a larger model?</summary>
+            <p>
+              Yes. Run Ollama or LM Studio on your computer, load a model that fits its memory and refresh
+              the model list in Settings. Third-party services can forward requests. Disable cloud
+              forwarding and LM Link before using private files.
+            </p>
+          </details>
+          <details>
+            <summary>What about Intel Macs, Windows and Linux?</summary>
+            <p>
+              This prerelease package is for Macs with Apple silicon. You can try building from source on
+              other platforms, but they haven’t been tested on hardware. Windows and Linux require a
+              separate local model service.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#home"><img src="assets/logo.svg" width="25" height="25" alt="" />groklocal</a>
+      <p>An independent desktop app with no affiliation to xAI.</p>
+      <a class="external" href="https://github.com/yxl-lab/groklocal"
+        >Private GitHub repository<img alt="" src="assets/link.svg"
+      /></a>
+    </footer>
+    <dialog aria-label="Desktop preview">
+      <form method="dialog">
+        <button aria-label="Close preview"><img src="assets/close.svg" alt="" /></button>
+      </form>
+      <div class="viewer" tabindex="0" role="region" aria-label="Scroll to view the full screenshot"></div>
+    </dialog>
+  </body>
+</html>

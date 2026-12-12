@@ -133,6 +133,10 @@ export async function serve({ dataDir, engine, workspace, openOutputs, chooseFol
           Promise.resolve(engine.install()).catch(() => {}) // progress and errors are exposed by status()
           return json({ ok: true }, 202)
         }
+        if (path === '/api/cancel-install') {
+          await engine.cancelInstall()
+          return json({ ok: true })
+        }
         if (path === '/api/open' && openOutputs) {
           await openOutputs(outputs)
           return json({})

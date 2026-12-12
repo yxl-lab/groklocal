@@ -24,27 +24,61 @@ const runtimeUrl = `https://github.com/ggml-org/llama.cpp/releases/download/${ta
 export const managedId = 'managed/' + model
 const supported = process.platform === 'darwin' && !!binaries[process.arch]
 
-async function download(url, file, [size, sha256], signal, report) {
-  report(0)
-  const response = await fetch(url, { signal })
-  if (!response.ok || !response.url.startsWith('https:')) throw new Error('download_failed')
-  const hash = createHash('sha256')
-  let bytes = 0
-  await pipeline(
-    response.body,
-    async function* (source) {
-      for await (const chunk of source) {
-        bytes += chunk.byteLength
-        if (bytes > size) throw new Error('size_mismatch')
-        hash.update(chunk)
-        report(Math.floor((100 * bytes) / size))
-        yield chunk
-      }
-    },
-    createWriteStream(file, { flags: 'wx', mode: 0o600 }),
-    { signal }
+function failureReason(cause) {
+  if (['checksum_mismatch', 'size_mismatch'].includes(cause.message)) return 'checksum'
+  const code = cause.code || cause.cause?.code
+  if (['ENOSPC', 'EDQUOT'].includes(code)) return 'disk'
+  if (['EACCES', 'EPERM', 'EROFS'].includes(code)) return 'permissions'
+  if (cause.name === 'TimeoutError' || /TIMEOUT|TIMEDOUT/.test(code)) return 'timeout'
+  if (
+    cause instanceof TypeError ||
+    cause.message === 'download_failed' ||
+    /^(ECONN|ENOTFOUND|ENET|EHOST|EAI_|UND_ERR)/.test(code)
   )
-  if (bytes !== size || hash.digest('hex') !== sha256) throw new Error('checksum_mismatch')
+    return 'network'
+  return 'other'
+}
+
+async function download(url, file, [size, sha256], cancelled, report) {
+  report(0)
+  // Limit idle time, not total time: a slow but moving download can still finish.
+  const idle = new AbortController()
+  const timer = setTimeout(
+    () => idle.abort(new DOMException('No download progress', 'TimeoutError')),
+    45_000
+  )
+  const signal = AbortSignal.any([cancelled, idle.signal])
+  try {
+    const response = await fetch(url, { signal })
+    if (!response.ok || !response.url.startsWith('https:')) {
+      await response.body?.cancel()
+      throw new Error('download_failed')
+    }
+    const hash = createHash('sha256')
+    let bytes = 0
+    await pipeline(
+      response.body,
+      async function* (source) {
+        for await (const chunk of source) {
+          timer.refresh()
+          bytes += chunk.byteLength
+          if (bytes > size) throw new Error('size_mismatch')
+          hash.update(chunk)
+          report(Math.min(99, Math.floor((100 * bytes) / size)))
+          yield chunk
+        }
+      },
+      createWriteStream(file, { flags: 'wx', mode: 0o600 }),
+      { signal }
+    )
+    if (bytes !== size || hash.digest('hex') !== sha256) throw new Error('checksum_mismatch')
+    report(100)
+  } catch (cause) {
+    signal.throwIfAborted()
+    throw cause
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export function managedEngine(dataDir, request) {
@@ -54,7 +88,7 @@ export function managedEngine(dataDir, request) {
   const gguf = join(root, model + '.gguf')
   const controller = new AbortController()
   const { signal } = controller
-  let progress, error, installing, starting, child, socketDir
+  let progress, error, installIssue, installer, installing, starting, child, socketDir
 
   async function hasRuntime() {
     return (await stat(executable).catch(() => null))?.isFile()
@@ -68,7 +102,7 @@ export function managedEngine(dataDir, request) {
     return supported && (await hasRuntime()) && (await hasModel())
   }
 
-  async function setup() {
+  async function setup(signal) {
     await mkdir(root, { recursive: true, mode: 0o700 })
     const staging = await mkdtemp(join(root, 'install-'))
     try {
@@ -77,6 +111,7 @@ export function managedEngine(dataDir, request) {
         await download(runtimeUrl, archive, binaries[process.arch], signal, (percent) => {
           progress = { label: 'runtime', percent }
         })
+        signal.throwIfAborted()
         await promisify(execFile)('/usr/bin/tar', ['-xzf', archive, '-C', staging], { signal })
         await rename(join(staging, 'llama-' + tag), binaryDir)
       }
@@ -85,6 +120,7 @@ export function managedEngine(dataDir, request) {
         await download(modelUrl, temp, weights, signal, (percent) => {
           progress = { label: 'model', percent }
         })
+        signal.throwIfAborted()
         await rename(temp, gguf)
       }
     } finally {
@@ -94,19 +130,29 @@ export function managedEngine(dataDir, request) {
 
   async function install() {
     if (!supported) throw new Error('unsupported_platform')
+    signal.throwIfAborted()
     if (!installing) {
-      error = undefined
+      error = installIssue = undefined
+      installer = new AbortController()
+      const cancelled = AbortSignal.any([signal, installer.signal])
       progress = { label: 'runtime', percent: 0 }
-      installing = setup()
+      installing = setup(cancelled)
         .catch((cause) => {
+          if (cancelled.aborted) return
           error = 'install_failed'
+          installIssue = { stage: progress.label, reason: failureReason(cause) }
           throw new Error(error, { cause })
         })
         .finally(() => {
-          installing = progress = undefined
+          installer = installing = progress = undefined
         })
     }
     return installing
+  }
+
+  async function cancelInstall() {
+    installer?.abort()
+    await installing
   }
 
   // A private Unix socket avoids listening on a LAN or competing for a TCP port.
@@ -183,5 +229,12 @@ export function managedEngine(dataDir, request) {
     if (socketDir) await rm(socketDir, { recursive: true, force: true })
   }
 
-  return { install, start, close, ready, status: () => ({ supported, progress, error }) }
+  return {
+    install,
+    cancelInstall,
+    start,
+    close,
+    ready,
+    status: () => ({ supported, progress, error, installIssue })
+  }
 }

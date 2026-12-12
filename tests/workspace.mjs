@@ -120,6 +120,7 @@ test('stop aborts generation, protects partial responses and allows immediate re
   const { messages, busy } = snapshot().chats[0]
   assert.equal(busy, false)
   assert.equal(messages[1].content, 'partial')
+  assert.equal(messages[0].createFile, true)
   assert.equal(messages[1].error, 'STOPPED')
   assert.equal(messages[1].proposal, undefined)
   assert.equal(messages[3].content, 'new')
@@ -374,4 +375,74 @@ test('folder metadata is capped at sixty names and only five newest contents', a
   assert.match(text, /sample-2\.csv/)
   assert.doesNotMatch(text, /sample-1\.csv|value-56/)
   assert.match(text, /value-61/)
+})
+
+test('mentions target only the longest exact name, including spaces and full-width @', async (t) => {
+  const { action, calls } = fixture(t)
+  const { id } = await action('bot', { name: 'Nova Two (+)' })
+  const { id: chat } = await action('chat', { botIds: ['nova', id, 'pixel'] })
+  await action('send', { id: chat, content: '请 ＠NOVA Two (+) 检查记录' })
+  await nextTurn()
+  assert.equal(calls.length, 1)
+  assert.match(calls[0].messages[0].content, /Nova Two \(\+\)/)
+  await action('send', { id: chat, content: '@Nova 和 @Pixel 请处理 novatwo@nova.com 的材料' })
+  await nextTurn()
+  assert.equal(calls.length, 3)
+  assert.match(calls[1].messages[0].content, /Nova，/)
+  assert.match(calls[2].messages[0].content, /Pixel，/)
+})
+
+test('strict alternating chat templates get complete turns after group replies and failed runs', async (t) => {
+  const { action, calls, snapshot } = fixture(t)
+  const { id } = await action('send', { botIds: ['nova', 'sage'], content: 'group prompt' })
+  await nextTurn()
+  await action('send', { id, content: '@Sage next' })
+  await nextTurn()
+  const followup = calls.at(-1).messages
+  assert.deepEqual(
+    followup.map((m) => m.role),
+    ['system', 'user', 'assistant', 'user']
+  )
+  assert.match(followup[2].content, /\[Nova\] hello 你好\n\nhello 你好/)
+  const failing = fixture(t, {
+    async status() {
+      return { models: [] }
+    }
+  })
+  const { id: newId } = await failing.action('send', { botIds: ['nova'], content: 'failed question' })
+  await nextTurn()
+  assert.equal(failing.snapshot().chats[0].messages[1].error, 'NO_MODEL')
+  await failing.action('send', { id: newId, content: 'a clean request', model: 'local/test' })
+  await nextTurn()
+  assert.deepEqual(
+    failing.calls[0].messages.map((m) => m.role),
+    ['system', 'user']
+  )
+  assert.equal(failing.calls[0].messages[1].content, 'a clean request')
+  assert.equal(snapshot().chats[0].messages.length, 5)
+})
+
+test('a length-limited response remains available for continuation, never for automatic file approval', async (t) => {
+  let followup
+  const { action, snapshot } = fixture(t, {
+    async *chat({ messages }) {
+      if (messages.length === 2) {
+        yield 'First section'
+        throw new Error('GENERATION_LIMIT')
+      }
+      followup = messages
+      yield 'Second section'
+    }
+  })
+  const { id } = await action('send', { botIds: ['nova'], content: 'draft', createFile: true })
+  await nextTurn()
+  const message = snapshot().chats[0].messages.at(-1)
+  assert.equal(message.content, 'First section')
+  assert.equal(message.error, 'GENERATION_LIMIT')
+  assert.equal(message.proposal, undefined)
+  await assert.rejects(action('propose', { id, messageId: message.id }), /INVALID/)
+  await action('send', { id, content: 'continue' })
+  await nextTurn()
+  assert.equal(followup.at(-2).content, 'First section')
+  assert.equal(snapshot().chats[0].messages.at(-1).content, 'Second section')
 })
