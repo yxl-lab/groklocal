@@ -90,7 +90,13 @@ try {
     assert.ok((await page.locator('#install .lead').innerText()).includes('v' + version))
     assert.equal(await page.locator('#install code').innerText(), 'groklocal-mac-arm64.zip')
     const source = await page.locator('#install a[href*="/blob/"]').getAttribute('href')
-    assert.ok(source.includes('/blob/v' + version + '/README'))
+    const guide = file === 'index.html' ? 'README.md#从源码运行' : 'README.en.md#from-source'
+    assert.equal(source, 'https://github.com/yxl-lab/groklocal/blob/main/' + guide)
+    assert.match(await page.locator('.meta').innerText(), /MIT/)
+    assert.doesNotMatch(
+      await page.locator('body').innerText(),
+      /私有仓库|repository is private|access required/i
+    )
     const preview = async (section) => {
       const screenshot = page.locator(section + ' .screen')
       const path = await screenshot.getAttribute('href')

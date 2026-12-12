@@ -1,6 +1,6 @@
 # groklocal
 
-[English](README.en.md) · [产品调研与功能对照](docs/research.md) · [模型与接口](docs/provider-apis.md) · [本版验证报告](docs/ux-report-v0.3.0.md) · [下载 v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
+[English](README.en.md) · [MIT 许可证](LICENSE) · [产品调研与功能对照](docs/research.md) · [模型与接口](docs/provider-apis.md) · [本版验证报告](docs/ux-report-v0.3.0.md) · [下载 v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
 
 groklocal 是中英文双语桌面 AI 助手。本机服务、工作区和定时任务运行在你的电脑上。默认使用本地模型，安装后无需账号或密钥即可离线工作。v0.3.0 新增可选的 **自带 API 密钥（BYOK）**，桌面端和 localhost 浏览器版都能使用。
 
@@ -10,7 +10,7 @@ groklocal 是中英文双语桌面 AI 助手。本机服务、工作区和定时
 
 界面采用单色 G 标志、线条图标和可折叠侧栏。打开新对话时，直接在中央输入。点输入框旁的 **＋** 可添加文本资料、使用技能或要求生成 Markdown。右上角显示模型状态和本机文件，有待审批内容时文件夹会亮起蓝点。
 
-**离线官网**　解压发布页里的 `groklocal-website.zip`，双击 `index.html`（中文）或 `en.html`（英文）。源码位于 [website/](website/)。图片和脚本都在本地，打开页面无需启动服务。下载应用需要有仓库访问权的 GitHub 账号。
+**离线官网**　[下载源码 ZIP](https://github.com/yxl-lab/groklocal/archive/refs/heads/main.zip) 并解压，在 [website/](website/) 中双击 `index.html`（中文）或 `en.html`（英文）。图片和脚本均在本地，无需启动服务。应用和源码均可直接下载，无需登录 GitHub。
 
 ## 开始使用
 
@@ -74,6 +74,8 @@ macOS 数据位于 `~/Library/Application Support/groklocal/`。对话、附件�
 需要 Node.js 22.12+ 和 npm。已在 Apple Silicon macOS 上验证。Intel Mac 的内置引擎安装包已核对，未做实机测试。Windows 和 Linux 可从源码尝试，未做实机验收。可使用 Ollama、LM Studio 或 BYOK。
 
 ```sh
+git clone https://github.com/yxl-lab/groklocal.git
+cd groklocal
 npm ci
 npm start
 ```
@@ -106,3 +108,7 @@ npm run test:installed
 开发版和安装版都可通过 `GROKLOCAL_DATA` 指向其他目录。如果升级后看见空白工作区，检查是否设置过该变量。不要让多个服务同时写入同一工作区。
 
 [上一版安装与体验报告](docs/ux-report-v0.2.0.md)
+
+## 许可证
+
+groklocal 的原创代码和文档采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。分发副本或软件的实质性部分时，请保留版权和许可声明。第三方依赖、[Lucide 图标](website/assets/LICENSE-lucide.txt)、单独下载的推理引擎和模型各自遵循原有许可证。

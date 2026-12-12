@@ -42,6 +42,7 @@ try {
     prune: false,
     overwrite: true,
     asar: true,
+    extraResource: [resolve('LICENSE')],
     osxSign: false
   })
   if (mac) {

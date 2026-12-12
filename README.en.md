@@ -1,6 +1,6 @@
 # groklocal
 
-[简体中文](README.md) · [Research notes](docs/research.md) · [Provider guide](docs/provider-apis.md) · [Release checks](docs/ux-report-v0.3.0.md) · [Get v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
+[简体中文](README.md) · [MIT license](LICENSE) · [Research notes](docs/research.md) · [Provider guide](docs/provider-apis.md) · [Release checks](docs/ux-report-v0.3.0.md) · [Get v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
 
 A bilingual desktop AI workspace. Your computer hosts the server, stores chats and schedules tasks. Local inference is the default. Once installed, the managed model works offline without an account or key. Version 0.3.0 adds optional **bring your own key (BYOK)** on desktop and in the localhost browser app.
 
@@ -10,7 +10,7 @@ A bilingual desktop AI workspace. Your computer hosts the server, stores chats a
 
 Mist uses a monochrome G, geometric bot icons and a collapsible sidebar. Start typing in the center of a new chat. Use **+** to attach text, apply a skill or request Markdown output. The top right shows model status and local files. A blue dot on the folder means a file is waiting for review.
 
-**Offline website** — Extract `groklocal-website.zip` and open `en.html` for English or `index.html` for Chinese. The [website source](website/) includes all assets. No server is required. Sign in with an authorized GitHub account to download the app.
+**Offline website** — [Download the source ZIP](https://github.com/yxl-lab/groklocal/archive/refs/heads/main.zip) and extract it. In [website/](website/), open `en.html` for English or `index.html` for Chinese. All assets are local. You can download the app and source without signing in to GitHub.
 
 ## Quick start
 
@@ -75,6 +75,8 @@ groklocal is an independent implementation inspired by Grok Bot workflows. It ha
 Use Node.js 22.12+ and npm. Tested on Apple silicon macOS. The Intel Mac archive was checked without a hardware test. Windows and Linux builds are unverified. They can use Ollama, LM Studio or BYOK.
 
 ```sh
+git clone https://github.com/yxl-lab/groklocal.git
+cd groklocal
 npm ci
 npm start
 ```
@@ -107,3 +109,7 @@ npm run test:installed
 Both packaged and development builds accept an alternate `GROKLOCAL_DATA` path. Check this variable if your workspace looks empty after upgrading. Never point two running servers at the same data directory.
 
 [Previous UX report (Chinese)](docs/ux-report-v0.2.0.md)
+
+## License
+
+The original groklocal code and documentation are available under the [MIT license](LICENSE). You may use them commercially, modify them and redistribute them. Keep the copyright and permission notices in copies or substantial portions of the software. Third-party dependencies, [Lucide icons](website/assets/LICENSE-lucide.txt), separately downloaded inference engines and models retain their own licenses.
