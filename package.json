@@ -1,0 +1,36 @@
+{
+  "name": "groklocal",
+  "productName": "groklocal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A bilingual desktop workspace for local AI teammates",
+  "author": "yxl-lab",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "vite build",
+    "start": "npm run build && electron .",
+    "serve": "npm run build && node server/cli.mjs",
+    "test": "node --test tests/*.mjs",
+    "pack": "npm run build && node scripts/package.mjs",
+    "dist": "npm run pack",
+    "smoke": "npm run build && node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "lucide-react": "^1.91.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "vite": "^8.4.2"
+  }
+}

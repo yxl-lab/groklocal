@@ -1,0 +1,9 @@
+node_modules/
+release/
+dist/
+.DS_Store
+.env*
+*.log
+*.gguf
+*.local
+test-results/
