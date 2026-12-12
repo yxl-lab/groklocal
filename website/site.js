@@ -1,7 +1,7 @@
 // The bilingual pages, installation steps, prompts, FAQ and links also work without JavaScript.
 const language = document.querySelector('.language')
 const currentTab = new URL(location.href).searchParams.get('assistant')
-const sections = ['#home', '#main', '#assistants', '#privacy', '#install', '#faq']
+const sections = ['#home', '#main', '#assistants', '#privacy', '#byok', '#install', '#faq']
 function preserveSection() {
   language.hash = sections.includes(location.hash) ? location.hash : ''
 }
@@ -113,17 +113,24 @@ copyRow.querySelector('button').addEventListener('click', async () => {
   }
 })
 
-const preview = document.querySelector('.screen')
 const dialog = document.querySelector('dialog')
 const viewer = dialog.querySelector('.viewer')
 if (dialog.showModal) {
-  preview.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-    event.preventDefault()
-    if (!viewer.firstChild) viewer.append(preview.querySelector('img').cloneNode())
-    dialog.showModal()
-    viewer.scrollTo({ left: (viewer.scrollWidth - viewer.clientWidth) * 0.62, top: 0, behavior: 'instant' })
-  })
+  for (const preview of document.querySelectorAll('.screen')) {
+    preview.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      event.preventDefault()
+      const compact = preview.classList.contains('settings')
+      dialog.classList.toggle('compact', compact)
+      viewer.replaceChildren(preview.querySelector('img').cloneNode())
+      dialog.showModal()
+      viewer.scrollTo({
+        left: compact ? 0 : (viewer.scrollWidth - viewer.clientWidth) * 0.62,
+        top: 0,
+        behavior: 'instant'
+      })
+    })
+  }
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close()
   })

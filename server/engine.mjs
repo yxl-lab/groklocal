@@ -1,4 +1,5 @@
 import http from 'node:http'
+import { createByok } from './byok.mjs'
 import { createInterface } from 'node:readline'
 import { managedEngine, managedId } from './llm-managed.mjs'
 
@@ -125,7 +126,8 @@ async function* stream(response, native) {
   if (!content) throw new Error('empty_response')
 }
 
-export function createEngine(dataDir) {
+export function createEngine(dataDir, options) {
+  const byok = createByok(dataDir, options)
   const managed = managedEngine(dataDir, localRequest)
   const controller = new AbortController()
   async function status() {
@@ -139,14 +141,19 @@ export function createEngine(dataDir) {
       ...tags.map((id) => 'ollama/' + id),
       ...ids.map((id) => 'lmstudio/' + id)
     ]
-    return { ...managed.status(), models }
+    return { ...managed.status(), models, byok: byok.status() }
   }
 
-  async function* chat({ model, messages, signal }) {
+  async function* chat({ model, messages, signal, consent }) {
     const abort = AbortSignal.any([signal, controller.signal, AbortSignal.timeout(900_000)].filter(Boolean))
     abort.throwIfAborted()
     if (!model) model = (await status()).models[0]
     if (!model) throw new Error('model_unavailable')
+    if (model.startsWith('byok/')) {
+      if (consent?.model !== model) throw new Error('BYOK_CONSENT')
+      yield* byok.chat({ model, messages, signal: abort, verify: consent.verify })
+      return
+    }
     const id = model.slice(model.indexOf('/') + 1)
     let endpoint
     if (model === managedId) {
@@ -186,8 +193,9 @@ export function createEngine(dataDir) {
 
   async function close() {
     controller.abort()
+    byok.close()
     await managed.close()
   }
 
-  return { status, install: managed.install, cancelInstall: managed.cancelInstall, chat, close }
+  return { status, byok, install: managed.install, cancelInstall: managed.cancelInstall, chat, close }
 }

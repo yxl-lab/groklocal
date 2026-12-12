@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { api, explain, useServer } from './client'
+import { api, explain, useServer, providerName } from './client'
 import { Context } from './common'
 import './style.css'
 import { Sidebar, Header } from './frame'
 import { Dialogs } from './dialogs'
+import { ShareDialog } from './sharing'
 import { Conversation } from './conversation'
 
 function App() {
@@ -28,7 +29,23 @@ function App() {
   const model = state?.settings.model
     ? engine.models.find((m) => m === state.settings.model)
     : engine.models[0]
+  const profile = engine.byok?.profiles.find((p) => p.id === current.cloudId)
+  const provider = profile && engine.byok.providers.find((p) => p.id === profile.provider)
+  const cloud = provider ? { ...profile, name: providerName(provider, t), host: provider.host } : undefined
+  // External routing is scoped to the open conversation. It is never written
+  // into user settings or restored when navigating to a different chat.
   const close = () => setModal(null)
+  function chooseCloud(id) {
+    setCurrent((prev) => ({ ...prev, cloudId: id || undefined }))
+    close()
+    requestAnimationFrame(() => document.querySelector('.composer textarea')?.focus())
+  }
+  useEffect(() => {
+    if (current.cloudId && !profile && engine.byok) {
+      setCurrent((prev) => ({ ...prev, cloudId: undefined }))
+      notify(t('外部模型配置已变更，已退出外部模式', 'Provider settings changed. External mode is off.'))
+    }
+  }, [current.cloudId, profile?.id, !!engine.byok])
   const toggleLeft = () => setLeft((v) => !v)
   function show(kind, item) {
     if (kind === 'files') listFiles().catch(() => notify(explain('IO_ERROR', t)))
@@ -140,6 +157,9 @@ function App() {
     t,
     lang,
     model,
+    cloud,
+    cloudId: cloud?.id,
+    chooseCloud,
     chat,
     active,
     current,
@@ -174,7 +194,7 @@ function App() {
         {left && (
           <button className="scrim" aria-label={t('收起导航', 'Dismiss navigation')} onClick={toggleLeft} />
         )}
-        <Dialogs key={modal?.kind} />
+        {modal?.kind === 'share' ? <ShareDialog /> : <Dialogs key={modal?.kind} />}
         {toast && !modal && (
           <div role="status" className="toast">
             {toast}

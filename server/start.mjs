@@ -72,9 +72,9 @@ async function reserve(dataDir) {
 export async function start(dataDir, options = {}) {
   await mkdir(dataDir, { recursive: true, mode: 0o700 })
   const unlock = await reserve(dataDir)
-  const engine = createEngine(dataDir)
-  let workspace, closing
+  let workspace, engine, closing
   try {
+    engine = createEngine(dataDir, { storage: options.storage, desktop: options.desktop })
     workspace = createWorkspace(dataDir, engine)
     const service = await serve({ ...options, dataDir, engine, workspace })
     return {
@@ -87,7 +87,11 @@ export async function start(dataDir, options = {}) {
     try {
       workspace?.close()
     } finally {
-      await engine.close().finally(unlock)
+      try {
+        await engine?.close()
+      } finally {
+        await unlock()
+      }
     }
     throw e
   }

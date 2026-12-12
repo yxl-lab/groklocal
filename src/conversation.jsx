@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   Clock3,
+  Cloud,
+  KeyRound,
   PenLine,
   NotebookPen,
   ListChecks,
@@ -27,7 +29,7 @@ import {
   ArrowDown
 } from 'lucide-react'
 import { useApp, Avatar, Faces, Icon, Rich, Progress } from './common'
-import { displayModel, explain, timeString } from './client'
+import { displayModel, explain, timeString, providerName } from './client'
 
 function Suggestions({ draft }) {
   const { t, active } = useApp()
@@ -126,7 +128,7 @@ function Suggestions({ draft }) {
   )
 }
 
-function PendingReply({ started }) {
+function PendingReply({ started, external }) {
   const { t } = useApp()
   const age = () => Math.max(0, Math.floor((Date.now() - started) / 1000))
   const [seconds, setSeconds] = useState(age)
@@ -141,10 +143,12 @@ function PendingReply({ started }) {
       <i />
       {seconds >= 2 && (
         <small>
-          {t(
-            '正在等待本地模型，首次加载可能需要数十秒',
-            'Waiting for the local model. The first reply can take a moment.'
-          )}
+          {external
+            ? t('正在等待外部模型回复', 'Waiting for the provider')
+            : t(
+                '正在等待本地模型，首次加载可能需要数十秒',
+                'Waiting for the local model. The first reply can take a moment.'
+              )}
           <span aria-hidden="true">
             {' '}
             · {seconds}
@@ -177,6 +181,12 @@ function Message({ message: m, pending, retry }) {
           <div className="by">
             <Avatar bot={bot} size={19} />
             <b>{bot?.name}</b>
+            {m.externalModel && (
+              <small className="external by-provider" title={m.externalModel.slice(5)}>
+                <Cloud />
+                {m.externalModel.slice(5)}
+              </small>
+            )}
             <time>{timeString(m.createdAt, lang, true)}</time>
           </div>
         )}
@@ -207,7 +217,7 @@ function Message({ message: m, pending, retry }) {
         ) : m.content ? (
           <Rich text={m.content} />
         ) : pending ? (
-          <PendingReply started={m.createdAt} />
+          <PendingReply started={m.createdAt} external={!!m.externalModel} />
         ) : null}
         {m.error && <span className="warning">{explain(m.error, t)}</span>}
         {proposal && (
@@ -295,6 +305,8 @@ export function Conversation() {
     show,
     save,
     model,
+    cloud,
+    chooseCloud,
     chat,
     engine,
     toast,
@@ -308,12 +320,15 @@ export function Conversation() {
     select,
     modal
   } = useApp()
-  const draftKey = chat?.id || 'new'
+  const profiles = engine.byok?.profiles || []
+  // The server may announce the new chat one render after navigation.
+  // Use the selected ID immediately so the pending group draft is preserved.
+  const draftKey = current.id || 'new'
   const cached = drafts.get(draftKey)
   const [content, setContent] = useState(cached?.content || '')
   const [attachments, setAttachments] = useState(cached?.attachments || [])
   const [createFile, setFile] = useState(cached?.createFile || false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (content || attachments.length || createFile || skill)
       drafts.set(draftKey, { content, attachments, createFile, skillId: skill?.id })
     else drafts.delete(draftKey)
@@ -416,14 +431,24 @@ export function Conversation() {
       if (mounted.current) notify(explain('FILE', t))
     }
   }
-  const send = async (previous = null) => {
+  const send = async (previous = null, consent) => {
     if (busy || chat?.busy || !online) return
-    if (!model) return show('setup')
+    if (!model && !cloud) return show('setup')
     const request = previous || { content, attachments, skillId: skill?.id, createFile }
     if (!request.content.trim() && !request.attachments?.length) return
+    if (cloud && !consent) {
+      show('share', { target: cloud, request, confirm: (selection) => send(previous, selection) })
+      return
+    }
     setBusy(true)
     bottom.current = true
-    const r = await save('send', { id: chat?.id, botIds: active.map((b) => b.id), model, ...request })
+    const r = await save('send', {
+      id: chat?.id,
+      botIds: active.map((b) => b.id),
+      model: cloud?.id || model,
+      consent,
+      ...request
+    })
     if (!mounted.current) return
     setBusy(false)
     if (r) {
@@ -596,11 +621,15 @@ export function Conversation() {
             )}
             <span className="grow" />
             <button
-              className="model"
+              className={'model' + (cloud ? ' external' : '')}
+              title={cloud ? cloud.name + ' · ' + cloud.model : displayModel(model)}
               aria-expanded={menu === 'model'}
-              onClick={() => (model ? toggle('model') : show('setup'))}
+              onClick={() => (model || profiles.length ? toggle('model') : show('setup'))}
             >
-              <span className="text">{displayModel(model) || t('选择模型', 'Choose model')}</span>
+              {cloud && <Cloud />}
+              <span className="text">
+                {cloud?.model || displayModel(model) || t('选择模型', 'Choose model')}
+              </span>
               <ChevronDown />
             </button>
             {chat?.busy ? (
@@ -700,7 +729,12 @@ export function Conversation() {
                 ) : menu === 'model' ? (
                   <>
                     {engine.models.map((m) => (
-                      <button key={m} onClick={() => save('settings', { model: m })}>
+                      <button
+                        key={m}
+                        onClick={async () => {
+                          if (await save('settings', { model: m })) chooseCloud('')
+                        }}
+                      >
                         <span className="text grow">
                           {displayModel(m)}
                           <small>
@@ -711,10 +745,40 @@ export function Conversation() {
                                 : 'LM Studio'}
                           </small>
                         </span>
-                        {model === m && <Check />}
+                        {!cloud && model === m && <Check />}
                       </button>
                     ))}
+                    {cloud && (
+                      <button onClick={() => chooseCloud('')}>
+                        <LockKeyhole />
+                        {t('退出外部模式', 'Exit external mode')}
+                      </button>
+                    )}
+                    {profiles.length > 0 && engine.models.length > 0 && <hr />}
+                    {profiles.map((p) => {
+                      const vendor = engine.byok.providers.find((v) => v.id === p.provider)
+                      return (
+                        <button
+                          key={p.id}
+                          title={vendor?.host}
+                          onClick={() =>
+                            p.persist && !engine.byok.persistent ? show('providers') : chooseCloud(p.id)
+                          }
+                        >
+                          <Cloud />
+                          <span className="text grow">
+                            {p.model}
+                            <small>{providerName(vendor, t)} · API</small>
+                          </span>
+                          {cloud?.id === p.id && <Check />}
+                        </button>
+                      )
+                    })}
                     <hr />
+                    <button onClick={() => show('providers')}>
+                      <KeyRound />
+                      {t('API 密钥 (BYOK)', 'API keys (BYOK)')}
+                    </button>
                     <button onClick={() => show('settings')}>
                       <Settings2 />
                       {t('管理本地模型', 'Manage local models')}
@@ -732,7 +796,7 @@ export function Conversation() {
             </>
           )}
         </div>
-        {!model && engine.devices && (
+        {!model && !cloud && engine.devices && (
           <div className="setup">
             {engine.progress ? (
               <button onClick={() => show('setup')}>
@@ -740,7 +804,7 @@ export function Conversation() {
               </button>
             ) : (
               <button className="btn primary" onClick={() => show('setup')}>
-                {t('设置本地模型', 'Set up local model')}
+                {t('设置模型', 'Set up model')}
                 <ArrowUp />
               </button>
             )}
@@ -749,13 +813,30 @@ export function Conversation() {
         {!messages.length && <Suggestions draft={insertPrompt} />}
       </div>
       <div className="privacy">
-        <LockKeyhole />
-        {active.some((b) => b.folder)
-          ? t(
-              '已授权只读资料文件夹 · 回复会使用本地资料',
-              'Read-only folder connected · Replies use local files'
-            )
-          : t('对话仅保存在这台电脑上', 'Chats are saved on this computer')}
+        {cloud ? (
+          <>
+            <Cloud />
+            {t(
+              '外部 API · 每次发送前确认 · 可能收费',
+              'External API · Confirm before each send · Charges may apply'
+            )}
+          </>
+        ) : (
+          <>
+            <LockKeyhole />
+            {active.some((b) => b.folder)
+              ? t(
+                  '已授权只读资料文件夹 · 回复会使用本地资料',
+                  'Read-only folder connected · Replies use local files'
+                )
+              : chat?.messages.some((m) => m.externalModel)
+                ? t(
+                    '当前使用本地模型 · 本对话曾选择外部 API',
+                    'Local mode · This chat has used an external API'
+                  )
+                : t('对话仅保存在这台电脑上', 'Chats are saved on this computer')}
+          </>
+        )}
       </div>
     </div>
   )

@@ -1,9 +1,9 @@
 {
   "name": "groklocal",
   "productName": "groklocal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "A bilingual desktop workspace for local AI teammates",
+  "description": "Bilingual desktop AI with local models and optional bring-your-own-key providers",
   "author": "yxl-lab",
   "type": "module",
   "main": "desktop/main.mjs",
@@ -19,7 +19,8 @@
     "dist": "npm run pack",
     "smoke": "npm run build && node scripts/smoke.mjs",
     "test:installed": "node scripts/journey.mjs",
-    "test:website": "node website/_checks/smoke.mjs"
+    "test:website": "node website/_checks/smoke.mjs",
+    "test:byok": "npm run build && node scripts/byok-smoke.mjs"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

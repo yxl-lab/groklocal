@@ -7,3 +7,5 @@ dist/
 *.gguf
 *.local
 test-results/
+api-key-*.json*
+workspace.json

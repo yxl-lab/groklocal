@@ -124,6 +124,9 @@ export async function serve({ dataDir, engine, workspace, openOutputs, chooseFol
           if (path) await workspace.action('connectFolder', { id: bot.id, path })
           return json({ ...snapshot(), result: {} })
         }
+        if (['/api/byok/save', '/api/byok/delete', '/api/byok/test'].includes(path) && engine.byok) {
+          return json(await engine.byok.configure(path.slice('/api/byok/'.length), body))
+        }
         if (path === '/api/command') {
           if (body.op === 'connectFolder' && body.args?.path !== '') return json({ error: 'DENIED' }, 403)
           const result = await workspace.action(body.op, body.args ?? {})

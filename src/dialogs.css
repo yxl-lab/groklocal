@@ -30,6 +30,14 @@ dialog .inside {
   max-height: calc(92dvh - 2px);
   min-height: 0;
 }
+/* Keep the status notice out of the way of the next dialog action. */
+dialog .inside > .toast {
+  position: static;
+  flex: none;
+  align-self: center;
+  margin-bottom: var(--panel-pad);
+  transform: none;
+}
 dialog .inside > header {
   padding: 15px calc(var(--panel-pad) - 6px) 13px var(--panel-pad);
   display: flex;
@@ -529,5 +537,166 @@ dialog .dialog-body .dialog-search input[type='search'] {
   }
   dialog footer {
     flex-wrap: wrap;
+  }
+}
+
+/* Model setup */
+.model-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.model-tabs button {
+  min-height: 33px;
+  font-weight: 500;
+  padding: 4px;
+  color: var(--subtle);
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.model-tabs button:hover {
+  color: var(--ink);
+}
+.model-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--stroke);
+  box-shadow: 0 1px 3px #10151d0d;
+}
+.model-tabs svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.provider-form,
+.provider-form fieldset,
+.provider-storage,
+.provider-confirm {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border: 0;
+  padding: 0;
+}
+.provider-field {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 9px;
+}
+dialog .provider-field > select,
+dialog .provider-field input:not([type='checkbox']) {
+  height: 35px;
+  padding-block: 6px;
+}
+dialog .provider-field label {
+  font-weight: 500;
+}
+dialog .dialog-body .provider-host {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.provider-host svg.lucide {
+  width: 13px;
+  height: 13px;
+}
+.provider-model {
+  position: relative;
+}
+dialog .provider-model:has(.provider-suggestions) input {
+  padding-right: 38px;
+}
+.provider-suggestions {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  border-radius: 6px;
+  color: var(--subtle);
+}
+.provider-suggestions::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px -1px;
+  width: 1px;
+  background: var(--stroke);
+}
+.provider-suggestions:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.provider-suggestions:focus-within {
+  outline: 2px solid var(--accent);
+}
+dialog .provider-suggestions select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  min-width: 0;
+  border: none;
+  padding: 0;
+}
+.provider-storage,
+.provider-confirm {
+  gap: 5px;
+}
+.provider-storage .dialog-switch {
+  font-weight: 400;
+  align-self: flex-start;
+}
+.provider-actions,
+.provider-current {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.provider-confirm .provider-actions {
+  margin-top: 5px;
+}
+.provider-actions .dialog-danger {
+  align-self: center;
+}
+.provider-current {
+  border-top: 1px solid var(--stroke);
+  padding-top: 12px;
+}
+dialog .dialog-body .provider-success {
+  color: light-dark(#24714f, #7acdb2);
+  scroll-margin-bottom: 75px;
+}
+@media (max-width: 480px) {
+  .provider-field {
+    grid-template-columns: 1fr;
+  }
+  dialog .dialog-body .provider-host {
+    grid-column: 1;
+  }
+  .model-tabs button,
+  .provider-actions .btn,
+  .provider-actions .dialog-danger,
+  .provider-current .btn {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .provider-actions {
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .model-tabs svg.lucide,
+  .provider-actions .dialog-danger svg {
+    display: none;
   }
 }

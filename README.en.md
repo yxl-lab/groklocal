@@ -1,25 +1,51 @@
 # groklocal
 
-[简体中文](README.md) · [Research notes](docs/research.md) · [UX report (Chinese)](docs/ux-report-v0.2.0.md) · [Get v0.2.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.2.0)
+[简体中文](README.md) · [Research notes](docs/research.md) · [Provider guide](docs/provider-apis.md) · [Release checks](docs/ux-report-v0.3.0.md) · [Get v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
 
-A bilingual desktop workspace for AI teammates. Your computer hosts the server, runs inference, and schedules tasks. No account or API key is required. After the first download, the managed model works offline.
+A bilingual desktop AI workspace. Your computer hosts the server, stores chats and schedules tasks. Local inference is the default. Once installed, the managed model works offline without an account or key. Version 0.3.0 adds optional **bring your own key (BYOK)** on desktop and in the localhost browser app.
 
 ![groklocal desktop in English](docs/desktop-en.png)
 
 ## Mist desktop
 
-Version 0.2.0 introduces a monochrome G, geometric bot icons and a collapsible sidebar. Start typing in the center of a new chat. Use **+** to attach text, apply a skill or request Markdown output. The top right shows model status and local files. A blue dot on the folder means a file is waiting for review.
+Mist uses a monochrome G, geometric bot icons and a collapsible sidebar. Start typing in the center of a new chat. Use **+** to attach text, apply a skill or request Markdown output. The top right shows model status and local files. A blue dot on the folder means a file is waiting for review.
 
 **Offline website** — Extract `groklocal-website.zip` and open `en.html` for English or `index.html` for Chinese. The [website source](website/) includes all assets. No server is required. Sign in with an authorized GitHub account to download the app.
 
 ## Quick start
 
 1. On Apple silicon, download and unzip `groklocal-mac-arm64.zip` from Releases. Move groklocal to Applications and open it. The Mac app is ad hoc signed and has no Apple notarization. If macOS blocks the download, build from source below.
-2. Click **EN** in the bottom left. Choose **Set up local model → Download and install**. This fetches [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) and [Qwen3-0.6B Q8](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF), about 660 MB combined. The installer verifies size and SHA-256. You can cancel or close the dialog while the app keeps running. Click **Start chatting** after installation. The first reply can take tens of seconds.
+2. Click **EN** in the bottom left. Choose **Set up model → Local models → Download and install**. This fetches [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) and [Qwen3-0.6B Q8](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF), about 660 MB combined. The installer verifies size and SHA-256. You can cancel or close the dialog while the app keeps running. Click **Start chatting** after installation. The first reply can take tens of seconds.
 3. Alternatively, run Ollama or LM Studio locally. Refresh the model list in Settings and select a model. Automatic selection prefers the managed model when available. Consider a larger local model for demanding coding or writing.
 4. Press Enter to send, Shift + Enter for a line break, Cmd/Ctrl + K to search, Cmd/Ctrl + N for a new chat, Cmd/Ctrl + B to toggle the sidebar and Cmd/Ctrl + comma for settings. Unsent drafts last until you quit.
 
-**Upgrading from 0.1.0** — Quit the old app and CLI, back up your app data and replace the application. You can reuse your workspace, saved files and installed model.
+**Upgrading from earlier releases** — Quit the old app and CLI, back up your app data and replace the application. You can reuse your workspace, saved files and installed model.
+
+## Bring your own API key
+
+You can chat without downloading a local model. Routines still require a local model.
+
+1. Open **Set up model** or **Settings → API keys (BYOK)**. Choose a provider and verify the destination and account region.
+2. Pick a suggestion or enter a model ID available to your account. Paste your key. Each endpoint has one key and model. The optional **Test connection** sends a short fixed message without any chat data. It may incur a charge.
+3. Click **Save**, then **Use in this chat**, or choose a saved model in the composer. Saving alone leaves the chat in its current mode. Switching chats, starting a chat or restarting the app restores local mode. To switch back immediately, choose **Exit external mode** from the model menu.
+4. Review the provider, model and context each time you send or resend. For a group, check the responding bots and maximum number of calls. Canceling keeps the draft. The provider may charge per request or for usage.
+5. To update the model ID without changing your key, leave the key field empty. Deleting a key here does not revoke it at the provider.
+
+![BYOK setup in English](website/assets/byok-en.png)
+
+**11 services, 12 endpoints** — OpenAI, Anthropic Claude, Google Gemini, xAI Grok, DeepSeek, Qwen (China or Singapore), Moonshot Kimi, Zhipu GLM, Mistral, OpenRouter and Groq. Custom model IDs use fixed HTTPS endpoints. OpenRouter forwards requests to an inference provider. Availability depends on your account and region. See the [endpoint table and official references](docs/provider-apis.md).
+
+### What leaves the device
+
+| Content | When it is shared |
+| --- | --- |
+| Your message, current attachments, bot instructions, selected skill and earlier bot replies in this round | After confirmation. Long inputs may be clipped |
+| Recent history including earlier attachments, bot memory, connected folder names and excerpts | Three independent opt-ins, off by default for every request |
+| Automatic selection and routines | Always local. No automatic paid calls |
+
+The provider’s data policies apply to shared content. Stopping generation cannot undo a request or its costs. Failed requests are never automatically forwarded to another provider.
+
+**Key storage** — By default, keys last until the local server stops. When system encryption is available, the macOS and Windows desktop apps offer **Remember encrypted key on this computer**. A separate `api-key-<provider>.json` contains the model ID and encrypted credential. Saved keys stay out of the workspace and are never returned to the UI. Browser mode offers session-only storage. Closing a tab leaves the local service running. Press Ctrl+C in its terminal to end it. Keep the private URL confidential and never paste keys into a chat.
 
 ## Turn notes into a weekly report
 
@@ -38,15 +64,15 @@ Choose **Save as file** under a reply. Review and approve the Markdown to save i
 
 ## Local data
 
-The app binds a random port on `127.0.0.1` and generates a fresh access token per launch. The managed engine uses a private Unix socket. External inference targets local Ollama on port 11434 or LM Studio on port 1234. Only use trusted services and disable cloud forwarding and LM Link. The app cannot verify the behavior of another local service.
+The app binds a random port on `127.0.0.1` and generates a fresh access token per launch. The managed engine uses a private Unix socket. Optional local inference targets Ollama on port 11434 or LM Studio on port 1234. Only use trusted services and disable cloud forwarding and LM Link. The app cannot verify the behavior of another local service.
 
 On macOS, quit before backing up `~/Library/Application Support/groklocal/`. The unencrypted `workspace.json` stores chats, attachment text, folder paths, settings, memory, skills and routines. Approved files in `outputs/` survive chat deletion. Downloaded components are in `runtime/`. The app never runs generated code or signs in to other services for you.
 
-groklocal is an independent implementation inspired by Grok Bot workflows. It uses its own interface and local models, with no official affiliation. Cloud computers, general desktop control, voice meetings, hosted connectors and cross-device sync are outside this release. Verify model output before relying on it.
+groklocal is an independent implementation inspired by Grok Bot workflows. It has its own interface, supports local and optional external models, and has no official affiliation. Cloud computers, general desktop control, voice meetings, hosted connectors and cross-device sync are outside this release. Verify model output before relying on it.
 
 ## From source
 
-Use Node.js 22.12+ and npm. Tested on Apple silicon macOS. The Intel Mac archive was checked without a hardware test. Windows and Linux builds are unverified and require an external local model.
+Use Node.js 22.12+ and npm. Tested on Apple silicon macOS. The Intel Mac archive was checked without a hardware test. Windows and Linux builds are unverified. They can use Ollama, LM Studio or BYOK.
 
 ```sh
 npm ci
@@ -57,6 +83,7 @@ npm start
 | --- | --- |
 | `npm test` | Inference adapters, schedules, permissions, storage and streaming |
 | `npm run smoke` | Electron integration test in a temporary workspace |
+| `npm run test:byok` | Test storage on desktop and confirmation in Chrome with a simulated provider and disposable keys |
 | `npm run test:website` | Test both static pages with local Chrome |
 | `npm run test:installed` | Test a packaged app in an isolated workspace using the options below |
 | `npm run pack` | Build for the host platform in release, including a ZIP on macOS |
@@ -78,3 +105,5 @@ npm run test:installed
 ```
 
 Both packaged and development builds accept an alternate `GROKLOCAL_DATA` path. Check this variable if your workspace looks empty after upgrading. Never point two running servers at the same data directory.
+
+[Previous UX report (Chinese)](docs/ux-report-v0.2.0.md)

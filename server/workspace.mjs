@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -87,6 +88,8 @@ export function createWorkspace(dataDir, engine) {
   const file = join(dataDir, 'workspace.json')
   const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : defaults()
   const { settings, bots, chats, skills, routines } = state
+  // Never adopt an external endpoint as the automatic or scheduled model.
+  if (settings.model?.startsWith('byok/')) settings.model = ''
   const listeners = new Set()
   const jobs = new Map()
   let closed = false
@@ -149,7 +152,7 @@ export function createWorkspace(dataDir, engine) {
     chat.busy = false
   }
 
-  async function generate(chat, question, group, skill, requested, createFile, controller) {
+  async function generate(chat, question, group, skill, requested, createFile, controller, consent) {
     const { signal } = controller
     const language = settings.language
     let model = requested
@@ -158,10 +161,12 @@ export function createWorkspace(dataDir, engine) {
       for (const bot of responders(group, question.content)) {
         if (signal.aborted) return
         answer = { id: randomUUID(), role: 'assistant', botId: bot.id, content: '', createdAt: Date.now() }
+        if (consent) answer.externalModel = requested
         chat.messages.push(answer)
         save()
         let folder
-        if (bot.folder) {
+        consent?.verify()
+        if (bot.folder && (!consent || consent.folder)) {
           try {
             folder = await folderContext(bot.folder, signal)
             if (signal.aborted) return
@@ -177,6 +182,7 @@ export function createWorkspace(dataDir, engine) {
           chat,
           question,
           skill,
+          consent,
           language,
           createFile,
           folder
@@ -186,7 +192,7 @@ export function createWorkspace(dataDir, engine) {
         check(model, 'NO_MODEL')
         if (folder) answer.sources = folder.files.map((file) => file.name)
         let last = 0
-        for await (const text of engine.chat({ model, messages, signal })) {
+        for await (const text of engine.chat({ model, messages, signal, consent })) {
           if (signal.aborted) return
           answer.content += text
           if (Date.now() - last >= 40) {
@@ -205,6 +211,8 @@ export function createWorkspace(dataDir, engine) {
         if (unavailable) answer.error = 'NO_MODEL'
         else if (['context_too_long', 'IO_ERROR', 'GENERATION_LIMIT'].includes(error.message))
           answer.error = error.message
+        else if (consent)
+          answer.error = /^BYOK_[A-Z_]{1,20}$/.test(error.message) ? error.message : 'BYOK_FAILED'
         else answer.error = 'GENERATION_FAILED'
       }
     } finally {
@@ -227,11 +235,42 @@ export function createWorkspace(dataDir, engine) {
     const content = string(body.content ?? '', 16000, !!attachments.length)
     const skill = body.skillId ? get(skills, body.skillId) : undefined
     const model = string(body.model || settings.model, 512, true)
+    let consent
+    if (model.startsWith('byok/')) {
+      check(!routine && body.model === model && body.consent?.model === model, 'BYOK_CONSENT')
+      check(engine.byok, 'BYOK_MISSING')
+      consent = {
+        verify: engine.byok.assertConfigured(model),
+        model,
+        history: body.consent.history === true,
+        memory: body.consent.memory === true,
+        folder: body.consent.folder === true
+      }
+    } else check(body.consent === undefined, 'BYOK_CONSENT')
     const createFile = bool(body.createFile ?? false)
     const title = routine?.name || (content || attachments[0].name).replace(/\s+/g, ' ').slice(0, 48)
     const chat = body.id ? get(chats, body.id) : newChat(body.botIds, title)
     check(!chat.busy, 'BUSY')
     const group = participants(chat.botIds)
+    if (consent) {
+      // A later group reply must not inherit edits or a newly connected folder
+      // from another window while an earlier reply is still streaming.
+      const approvedGroup = structuredClone(group)
+      const approvedSkill = structuredClone(skill)
+      const verifyProfile = consent.verify
+      consent.verify = () => {
+        verifyProfile()
+        check(isDeepStrictEqual(group, approvedGroup), 'BYOK_CHANGED')
+        if (skill)
+          check(
+            isDeepStrictEqual(
+              skills.find((s) => s.id === skill.id),
+              approvedSkill
+            ),
+            'BYOK_CHANGED'
+          )
+      }
+    }
     const now = Date.now()
     const question = { id: randomUUID(), role: 'user', content, createdAt: now }
     if (attachments.length) question.attachments = attachments
@@ -247,7 +286,7 @@ export function createWorkspace(dataDir, engine) {
     const controller = new AbortController()
     jobs.set(chat.id, controller)
     // Commit the input and pending reply before returning, stream separately.
-    generate(chat, question, group, skill, model, createFile, controller).catch(() =>
+    generate(chat, question, group, skill, model, createFile, controller, consent).catch(() =>
       console.error('Failed to persist a Groklocal response')
     )
     return { id: chat.id }
@@ -322,7 +361,9 @@ export function createWorkspace(dataDir, engine) {
       case 'settings': {
         const { language, theme, model } = { ...settings, ...body }
         check(['zh', 'en'].includes(language) && ['light', 'dark', 'system'].includes(theme))
-        Object.assign(settings, { language, theme, model: string(model, 512, true) })
+        const localModel = string(model, 512, true)
+        check(!localModel.startsWith('byok/'), 'BYOK_CONSENT')
+        Object.assign(settings, { language, theme, model: localModel })
         break
       }
       case 'bot':

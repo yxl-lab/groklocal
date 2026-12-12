@@ -5,6 +5,20 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 
 const root = new URL('../', import.meta.url)
+const { version } = JSON.parse(await readFile(new URL('../package.json', root), 'utf8'))
+const providers = [
+  'OpenAI',
+  'Anthropic',
+  'Google Gemini',
+  'xAI',
+  'DeepSeek',
+  'Qwen',
+  'Moonshot Kimi',
+  'GLM',
+  'Mistral',
+  'OpenRouter',
+  'Groq'
+]
 const mime = {
   html: 'text/html',
   js: 'text/javascript',
@@ -71,11 +85,37 @@ try {
       )
     )
     const release = await page.locator('[data-release]').getAttribute('href')
-    assert.equal(release, 'https://github.com/yxl-lab/groklocal/releases/tag/v0.2.0')
-    await page.locator('.screen').click()
-    await page.locator('dialog[open] img').last().waitFor()
-    await page.keyboard.press('Escape')
-    assert.equal(await page.locator('dialog').isVisible(), false)
+    assert.equal(release, 'https://github.com/yxl-lab/groklocal/releases/tag/v' + version)
+    assert.ok((await page.locator('.meta').innerText()).includes('v' + version))
+    assert.ok((await page.locator('#install .lead').innerText()).includes('v' + version))
+    assert.equal(await page.locator('#install code').innerText(), 'groklocal-mac-arm64.zip')
+    const source = await page.locator('#install a[href*="/blob/"]').getAttribute('href')
+    assert.ok(source.includes('/blob/v' + version + '/README'))
+    const preview = async (section) => {
+      const screenshot = page.locator(section + ' .screen')
+      const path = await screenshot.getAttribute('href')
+      await screenshot.click()
+      const image = page.locator('dialog[open] .viewer img')
+      await image.waitFor()
+      assert.equal(await image.getAttribute('src'), path)
+      assert.equal(await image.evaluate((img) => img.complete && img.naturalWidth > 0), true)
+      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('dialog').isVisible(), false)
+    }
+    await preview('.hero')
+    await page.locator('.hero .inline').click()
+    assert.match(page.url(), /#byok$/)
+    const listed = (await page.locator('.providers').innerText()).replace(/\s+/g, ' ')
+    for (const provider of providers) assert.ok(listed.includes(provider), provider)
+    assert.equal(await page.locator('#byok input').count(), 0)
+    await preview('#byok')
+    await page.locator('.language').click()
+    assert.match(page.url(), /#byok$/)
+    assert.notEqual(await page.locator('html').getAttribute('lang'), initialLanguage)
+    await page.locator('#byok a[href="#faq"]').click()
+    assert.match(page.url(), /#faq$/)
+    await page.locator('.language').click()
+    assert.equal(await page.locator('html').getAttribute('lang'), initialLanguage)
     if (width <= 880) {
       await page.locator('.toggle').click()
       assert.equal(await page.locator('nav a:focus').count(), 1)
@@ -111,8 +151,10 @@ try {
     assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
     await page.locator('.cta .button').click()
     assert.match(page.url(), /#install$/)
+    await page.locator('#install a[href="#byok"]').click()
+    assert.match(page.url(), /#byok$/)
     for (const summary of await page.locator('summary').all()) await summary.click()
-    assert.equal(await page.locator('details[open]').count(), 5)
+    assert.equal(await page.locator('details[open]').count(), 8)
     assert.equal(await overflow(), false)
     assert.deepEqual(errors, [])
     results.push([width, scheme, initialLanguage])
@@ -125,6 +167,9 @@ try {
   for (const file of ['index.html', 'en.html']) {
     await staticPage.goto(new URL(file, root).href)
     assert.equal(await staticPage.getByRole('article').count(), 4)
+    await staticPage.locator('nav a[href="#byok"]').click()
+    assert.match(staticPage.url(), /#byok$/)
+    assert.equal(await staticPage.locator('.providers').isVisible(), true)
     await staticPage.locator('nav a[href="#install"]').click()
     assert.equal(await staticPage.locator('[data-release]').isVisible(), true)
   }

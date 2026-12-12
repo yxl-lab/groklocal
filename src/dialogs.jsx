@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import { Avatar, Dialog, Icon, useApp, Progress, Rich } from './common'
 import { displayModel, explain, role, saveText, timeString, api } from './client'
+import { ModelTabs, ProviderPanel } from './providers'
 import './dialogs.css'
 
 const frequencies = (t) => ({
@@ -584,7 +585,7 @@ function LocalModels({ setup }) {
       )}
       {(models.length > 0 || missing) && (
         <LabeledSelect
-          label={t('默认模型', 'Default model')}
+          label={t('本地默认模型', 'Default local model')}
           value={settings.model}
           onChange={(v) => save('settings', { model: v })}
           options={[
@@ -667,21 +668,24 @@ function LocalModels({ setup }) {
   )
 }
 
-function Settings({ setup, item }) {
+function Settings({ setup, item, providers }) {
   const {
     state: { settings },
     t,
     save,
     engine,
     model,
+    cloudId,
+    chooseCloud,
     show,
     close,
     online
   } = useApp()
   const devices = engine.devices
   const fromLibrary = item?.back === 'routines'
+  const [apiKeys, setApiKeys] = useState(providers)
   return (
-    <Dialog title={setup ? t('设置本地模型', 'Set up local model') : t('设置', 'Settings')}>
+    <Dialog title={setup ? t('设置模型', 'Set up model') : t('设置', 'Settings')}>
       <div className="settings-fields">
         {!setup && (
           <>
@@ -706,10 +710,14 @@ function Settings({ setup, item }) {
               ]}
               onChange={(theme) => save('settings', { theme })}
             />
-            <div className="dialog-divider">{t('本地推理', 'Local inference')}</div>
           </>
         )}
-        <LocalModels setup={setup} />
+        {fromLibrary ? (
+          <small>{t('定时任务仅使用本地模型。', 'Routines only use local models.')}</small>
+        ) : (
+          <ModelTabs apiKeys={apiKeys} onChange={setApiKeys} />
+        )}
+        {apiKeys ? <ProviderPanel /> : <LocalModels setup={setup} />}
         {!setup && (
           <>
             <div className="dialog-divider">{t('关于这台电脑', 'This computer')}</div>
@@ -732,17 +740,22 @@ function Settings({ setup, item }) {
             </small>
           </>
         )}
-        {setup && model && online && (
+        {setup && !apiKeys && model && online && (
           <footer>
             <button
               className="btn primary"
               onClick={() => {
                 if (fromLibrary) return show('routines')
+                if (cloudId) return chooseCloud('')
                 close()
                 requestAnimationFrame(() => document.querySelector('.composer textarea')?.focus())
               }}
             >
-              {fromLibrary ? t('返回定时任务', 'Back to routines') : t('开始对话', 'Start chatting')}
+              {fromLibrary
+                ? t('返回定时任务', 'Back to routines')
+                : cloudId
+                  ? t('在此对话使用本地模型', 'Use local model in this chat')
+                  : t('开始对话', 'Start chatting')}
               <ArrowRight />
             </button>
           </footer>
@@ -819,7 +832,10 @@ function Library({ kind }) {
     ],
     routines: [
       t('定时任务', 'Routines'),
-      t('按电脑本地时间运行，结果保存在对话中。', 'Runs in local time. Find results in chat history.'),
+      t(
+        '使用本地模型，按本机时间运行。结果保存在对话中。',
+        'Uses local models and local time. Results appear in chat history.'
+      ),
       t('还没有定时任务', 'No routines yet'),
       t(
         '选择执行助手和时间，让它定期整理本地资料。',
@@ -1071,7 +1087,8 @@ export function Dialogs() {
   const { modal, t, close, files, show } = useApp()
   if (!modal) return null
   const { kind, item } = modal
-  if (kind === 'setup' || kind === 'settings') return <Settings setup={kind === 'setup'} item={item} />
+  if (['setup', 'settings', 'providers'].includes(kind))
+    return <Settings setup={kind !== 'settings'} item={item} providers={kind === 'providers'} />
   if (kind === 'search') return <Searcher />
   if (kind === 'confirm')
     return (

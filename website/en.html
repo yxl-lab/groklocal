@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>groklocal · Offline AI assistants for Mac</title>
+    <title>groklocal · Local AI assistants for Mac with optional BYOK</title>
     <meta
       name="description"
-      content="Four AI assistants running on your own Mac. Summarize meeting notes, plan your week, edit drafts and review code in English or Chinese. Work offline after setup."
+      content="Four AI assistants for Mac. Use a local model offline or bring your own API key (BYOK) for a cloud model. Confirm what you share before each cloud request."
     />
     <meta name="theme-color" content="#ffffff" />
     <meta property="og:title" content="groklocal · Four AI assistants. One Mac." />
     <meta
       property="og:description"
-      content="Work with your files and schedule tasks locally. Once your model is installed, you can work offline."
+      content="Work offline with a local model. Use your own API key to choose a cloud model for the current conversation."
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
@@ -33,6 +33,7 @@
         <nav aria-label="Main" id="menu">
           <a href="#assistants">Assistants</a>
           <a href="#privacy">Privacy</a>
+          <a href="#byok">API keys</a>
           <a href="#install">Installation</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -56,15 +57,15 @@
         <div class="wrap">
           <h1>Four AI assistants. <wbr />One Mac.</h1>
           <p>
-            From meeting notes to code reviews, get help right on your Mac. <br />Once you install a local
-            model, you can work offline.
+            From meeting notes to code reviews, get help right on your Mac. <br />Work offline with a local
+            model or <a class="inline" href="#byok">use your API key</a> for a cloud model.
           </p>
           <div class="cta">
             <a class="button" href="#install"><img src="assets/download.svg" alt="" />Download for Mac</a>
             <a class="jump" href="#assistants">Explore examples<img src="assets/down.svg" alt="" /></a>
           </div>
           <p class="meta">
-            v0.2.0 <span>·</span> Apple silicon <span>·</span> GitHub repository access required
+            v0.3.0 <span>·</span> Apple silicon <span>·</span> GitHub repository access required
           </p>
           <a
             class="screen"
@@ -74,9 +75,9 @@
             <img
               src="assets/desktop-en.png"
               width="1320"
-              height="809"
+              height="813"
               fetchpriority="high"
-              alt="groklocal desktop with assistants and recent conversations on the left and a message field with a local model picker in the center"
+              alt="groklocal desktop with assistants and recent conversations on the left and a message field with a model picker in the center"
             />
             <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
@@ -151,8 +152,8 @@
         <div class="wrap section">
           <h2>Your computer is the server.</h2>
           <p class="lead">
-            With the built-in engine, your Mac handles chats, inference and scheduled work. The app requires
-            no account or API key.
+            Chats start with a local model. You can use it without an account or API key. Auto mode and
+            scheduled routines use local models only.
           </p>
           <div class="principles">
             <div>
@@ -167,8 +168,9 @@
               <img src="assets/folder.svg" alt="" width="26" height="26" />
               <h3>Choose what to share</h3>
               <p>
-                Attach text files for one turn or grant read-only access to a dedicated folder. Your
-                assistant reads recent files each time it replies. Disconnect the folder at any time.
+                Attach text files for one turn or grant read-only access to a dedicated folder. A local
+                model uses recent files as context. Cloud requests leave folder excerpts out by default.
+                Disconnect the folder at any time.
               </p>
             </div>
             <div>
@@ -182,11 +184,50 @@
           </div>
         </div>
       </section>
+      <section id="byok" class="wrap section">
+        <div class="model-options">
+          <h2>Bring your own API key</h2>
+          <p class="lead">
+            Choose a cloud provider for the current chat. Switching chats or starting a new one returns you
+            to local mode.
+          </p>
+          <h3>Connect a provider in the app</h3>
+          <p>
+            Open “Set up model” or Settings and find “API keys (BYOK)”. Save one key and model ID per
+            provider endpoint. Saving a key leaves the current model unchanged. Click “Use in this chat” or
+            choose the provider in the message box.
+          </p>
+          <h3>Confirm before each send</h3>
+          <p>
+            Once you confirm, the provider receives your current message and attachments, role instructions,
+            the current skill and this round of group replies. Chat history, memory and folder content are
+            separate options, all off by default.
+          </p>
+          <p>
+            Providers may charge for chats and tests.
+            <a class="inline" href="#faq">Fees and key storage</a>
+          </p>
+          <h3>Supported providers</h3>
+          <p class="providers">
+            OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Qwen (mainland China or Singapore), Moonshot
+            Kimi, Zhipu GLM, Mistral, OpenRouter and Groq.
+          </p>
+        </div>
+        <a class="screen settings" href="assets/byok-en.png" aria-label="Enlarge API key settings">
+          <img
+            src="assets/byok-en.png"
+            width="480"
+            height="487"
+            alt="API key settings in the app with provider, model ID and the option to remember a key"
+          />
+          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+        </a>
+      </section>
       <section id="install" class="wrap section split">
         <div>
           <h2>Get started on Mac</h2>
-          <p class="lead">v0.2.0 prerelease <span>·</span> Apple silicon</p>
-          <a class="button" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.2.0"
+          <p class="lead">v0.3.0 prerelease <span>·</span> Apple silicon</p>
+          <a class="button" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0"
             ><img src="assets/download.svg" alt="" />Download on GitHub</a
           >
           <p class="notice">
@@ -203,23 +244,28 @@
             </p>
             <p>
               This build is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks it, follow the
-              <a href="https://github.com/yxl-lab/groklocal/blob/v0.2.0/README.en.md">source build guide</a
+              <a href="https://github.com/yxl-lab/groklocal/blob/v0.3.0/README.en.md">source build guide</a
               >.
             </p>
           </li>
           <li>
-            <h3>Choose a local model</h3>
+            <h3>Choose a model</h3>
             <p>
-              Click EN in the sidebar to switch to English. Choose “Set up local model”, then “Download and
+              Click EN in the sidebar to switch to English. Choose “Set up model”, then “Download and
               install” for Qwen3-0.6B and llama.cpp, about 660 MB combined. If you already run Ollama or LM
               Studio locally, you can select a model from there.
+            </p>
+            <p>
+              For a cloud model, <a href="#byok">add your API key</a> in the app and select the provider in
+              the message box.
             </p>
           </li>
           <li>
             <h3>Start your first chat</h3>
             <p>
-              Choose Nova, paste your to-do list and press Enter. The first model load can take several
-              seconds. Press <kbd>⌘</kbd> <kbd>K</kbd> to find a previous chat.
+              Choose Nova, paste your to-do list and press Enter. Confirm before sending to a cloud model.
+              The first local model load can take several seconds. Press <kbd>⌘</kbd> <kbd>K</kbd> to find a
+              previous chat.
             </p>
           </li>
         </ol>
@@ -227,6 +273,34 @@
       <section id="faq" class="wrap section split">
         <h2>Common questions</h2>
         <div>
+          <details>
+            <summary>Will I be charged for chats or connection tests?</summary>
+            <p>
+              Charges depend on the provider, model and usage. In group chats, each responding assistant
+              makes a separate request. “Test connection” sends a fixed short message without your chat
+              content. The provider may bill that request too. Offline chats with the built-in model incur
+              no API fees.
+            </p>
+          </details>
+          <details>
+            <summary>Does the app remember my key after I quit?</summary>
+            <p>
+              On desktop, you can choose to remember the key with system encryption. Otherwise, the local
+              service holds the key only while it runs. Keys in the localhost browser version are always
+              temporary. Closing a browser tab leaves the local service running. Removing a key from
+              groklocal leaves it active with the provider until you revoke it there.
+            </p>
+          </details>
+          <details>
+            <summary>What can I leave out of a cloud request?</summary>
+            <p>
+              Before each send, choose separately whether to include recent chat history with past
+              attachments, assistant memory, or filenames and excerpts from a connected folder. All three
+              are off by default. The provider still receives your current message and attachments, role
+              instructions, active skill and this round of group messages. The provider’s data policy
+              applies. For sensitive material, cancel and switch to a local model.
+            </p>
+          </details>
           <details>
             <summary>Where are my chats stored?</summary>
             <p>
@@ -264,8 +338,8 @@
             <summary>What about Intel Macs, Windows and Linux?</summary>
             <p>
               This prerelease package is for Macs with Apple silicon. You can try building from source on
-              other platforms, but they haven’t been tested on hardware. Windows and Linux require a
-              separate local model service.
+              other platforms, but they haven’t been tested on hardware. Local inference on Windows and
+              Linux requires a separate model service.
             </p>
           </details>
         </div>

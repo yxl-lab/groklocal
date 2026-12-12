@@ -1142,3 +1142,78 @@ main > .toast {
     transition: none !important;
   }
 }
+.external,
+.status.external,
+.bar .model.external {
+  color: var(--accent);
+}
+.status.external {
+  max-width: 40%;
+}
+.status.external svg,
+.model.external svg,
+.by-provider svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.by-provider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 12px;
+}
+.popover.pop-model {
+  width: min(275px, calc(100% - 26px));
+  right: 12px;
+}
+.popover.pop-model .text {
+  text-align: left;
+}
+.popover.pop-model small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.share-details {
+  display: grid;
+  gap: 16px;
+  line-height: 1.58;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.share-target {
+  display: flex;
+  align-items: center;
+  background: var(--soft);
+  border-radius: 12px;
+  gap: 12px;
+  padding: 14px;
+}
+.share-target svg {
+  color: var(--accent);
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.share-details fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+.share-details legend {
+  font-weight: 550;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.share-details .dialog-switch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 13px;
+}

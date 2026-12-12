@@ -39,7 +39,7 @@ try {
   const opened = Date.now()
   await launch()
   if (install) {
-    await btn('设置本地模型').waitFor()
+    await btn('设置模型').waitFor()
     console.log('Fresh launch', elapsed(opened))
     await shot('first')
     await input().fill('请阅读附件，只回复项目代号。')

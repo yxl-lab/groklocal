@@ -8,6 +8,7 @@ import {
   Settings2,
   ChevronDown,
   FolderClosed,
+  Cloud,
   UsersRound,
   Ellipsis,
   Pin,
@@ -138,21 +139,23 @@ export function Sidebar() {
 }
 
 export function Header() {
-  const { t, chat, show, left, toggleLeft, active, model, state, engine, online, select } = useApp()
+  const { t, chat, show, left, toggleLeft, active, model, cloud, state, engine, online, select } = useApp()
   const pending = state.chats.reduce(
     (n, c) => n + c.messages.filter((m) => m.proposal?.status === 'pending').length,
     0
   )
-  const setup = !model && engine.devices
+  const setup = !model && !cloud && engine.devices
   const status = !online
     ? t('连接中断', 'Disconnected')
     : !engine.devices
       ? t('检测中', 'Checking')
-      : engine.progress
-        ? t('正在安装', 'Installing')
-        : setup
-          ? t('连接模型', 'Set up model')
-          : t('本机运行', 'On device')
+      : cloud
+        ? cloud.name + ' · API'
+        : engine.progress
+          ? t('正在安装', 'Installing')
+          : setup
+            ? t('连接模型', 'Set up model')
+            : t('本机运行', 'On device')
   const fileLabel = t('本机文件', 'Local files')
   const exportChat = () => {
     const body = chat.messages
@@ -193,9 +196,13 @@ export function Header() {
       )}
       <span className="grow" />
       {chat && <Icon label={t('导出对话', 'Export chat')} icon={Download} onClick={exportChat} />}
-      <button className="status" onClick={() => show(setup ? 'setup' : 'settings')}>
-        <span className={'light ' + (!online || !model ? 'off' : '')} />
-        {status}
+      <button
+        className={'status' + (cloud ? ' external' : '')}
+        title={cloud?.host}
+        onClick={() => show(cloud ? 'providers' : setup ? 'setup' : 'settings')}
+      >
+        {cloud ? <Cloud /> : <span className={'light ' + (!online || !model ? 'off' : '')} />}
+        <span className="text">{status}</span>
       </button>
       <div className="folder-switch">
         <Icon

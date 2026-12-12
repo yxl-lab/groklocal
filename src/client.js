@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 
 const secret = location.hash.slice(1)
 if (secret) {
@@ -36,7 +36,12 @@ export function useServer() {
       }),
     []
   )
-  const refresh = useCallback(async () => setEngine(await api('status')), [])
+  const statusSeq = useRef(0)
+  const refresh = useCallback(async () => {
+    const seq = ++statusSeq.current
+    const next = await api('status')
+    if (seq === statusSeq.current) setEngine(next)
+  }, [])
   const listFiles = useCallback(
     async () => setFiles((await api('files')).sort((a, b) => b.time - a.time)),
     []
@@ -94,6 +99,51 @@ export function useServer() {
 export function explain(code, t) {
   return (
     {
+      BYOK_CHANGED: t(
+        '发送范围或密钥已变更，已停止后续调用。请检查后重新发送。',
+        'The shared context or key changed. Review it before resending.'
+      ),
+      BYOK_KEY: t(
+        '请填写有效的 API 密钥，不能包含空格或换行。',
+        'Enter an API key without spaces or line breaks.'
+      ),
+      BYOK_MISSING: t(
+        '找不到此配置，请重新添加密钥。',
+        'Provider configuration missing. Add the key again.'
+      ),
+      BYOK_MODEL: t(
+        '请检查模型 ID 和该账号的模型访问权限。',
+        'Check the model ID and access for this account.'
+      ),
+      BYOK_AUTH: t(
+        '认证失败，请检查密钥、服务区域和访问权限。',
+        'Authentication failed. Check your key, region and permissions.'
+      ),
+      BYOK_STORAGE: t(
+        '系统加密存储不可用。请重新输入密钥，或取消勾选记住密钥。',
+        'Secure storage is unavailable. Re-enter your key or turn off remembering it.'
+      ),
+      BYOK_LIMIT: t(
+        '服务商限制了请求，请检查余额、额度或稍后重试。',
+        'Provider limit reached. Check your balance or quota, or try later.'
+      ),
+      BYOK_NETWORK: t(
+        '无法连接服务商，请检查网络后重试。',
+        'Could not connect to the provider. Check your network and retry.'
+      ),
+      BYOK_TIMEOUT: t('服务商响应超时，请稍后重试。', 'The provider timed out. Please retry later.'),
+      BYOK_CONSENT: t(
+        '外部模型仅支持确认后发送的对话。',
+        'Confirm each chat request before using an external model.'
+      ),
+      BYOK_BLOCKED: t(
+        '服务商未返回可显示的回答，请调整问题。',
+        'The provider blocked this response. Try revising the prompt.'
+      ),
+      BYOK_FAILED: t(
+        '外部模型请求未完成，请检查模型配置和服务状态。',
+        'Request incomplete. Check your model settings and provider status.'
+      ),
       FOLDER_UNAVAILABLE: t(
         '资料文件夹不可用，请检查授权或断开文件夹',
         'Source folder unavailable. Check access or disconnect it.'
@@ -159,4 +209,15 @@ export function timeString(n, lang, short = false) {
     minute: '2-digit',
     ...(!short && { month: 'short', day: 'numeric' })
   })
+}
+
+export function providerName(provider, t) {
+  if (!provider) return ''
+  const localized = {
+    'qwen-cn': '通义千问（中国大陆）',
+    'qwen-intl': '通义千问（新加坡）',
+    moonshot: '月之暗面 Kimi',
+    zhipu: '智谱 GLM'
+  }
+  return t(localized[provider.id] || provider.name, provider.name)
 }

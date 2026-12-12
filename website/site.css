@@ -349,6 +349,12 @@ dialog button {
 .viewer > img {
   min-width: 1024px;
 }
+dialog.compact {
+  width: min(520px, 96vw);
+}
+.compact .viewer > img {
+  min-width: 480px;
+}
 
 /* Assistant examples */
 .section {
@@ -469,6 +475,35 @@ ol p,
 details p {
   font-size: 15px;
 }
+#byok {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44%, 480px);
+  align-items: center;
+  gap: 9%;
+}
+.model-options h3 {
+  margin-top: 29px;
+}
+.model-options p:not(.lead) {
+  color: var(--body);
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.screen.settings {
+  width: min(100%, 480px);
+  margin: 0 auto;
+  border-radius: 17px;
+}
+.screen.settings .zoom {
+  bottom: auto;
+  right: 2%;
+  top: 2%;
+}
+.model-options .inline {
+  display: inline-block;
+}
 .split {
   display: grid;
   gap: 8%;
@@ -511,11 +546,13 @@ ol li::before {
   font-weight: 500;
   content: counter(steps);
 }
+.inline,
 ol a {
   text-decoration: underline;
   text-underline-offset: 3px;
   color: var(--ink);
 }
+#install,
 #faq,
 footer {
   border-top: 1px solid var(--line);
@@ -667,6 +704,7 @@ footer .brand {
   .principles p {
     margin-top: 6px;
   }
+  #byok,
   .split {
     grid-template-columns: 100%;
     gap: 40px;

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, session, Menu, dialog } from 'electron'
+import { app, BrowserWindow, shell, session, Menu, dialog, safeStorage } from 'electron'
 import { join, resolve } from 'node:path'
 import { start } from '../server/start.mjs'
 
@@ -23,7 +23,11 @@ async function launch() {
   await app.whenReady()
   session.defaultSession.setPermissionRequestHandler((_wc, _p, respond) => respond(false))
   session.defaultSession.setPermissionCheckHandler(() => false)
+  const canRemember =
+    (mac || process.platform === 'win32') &&
+    (await safeStorage.isAsyncEncryptionAvailable().catch(() => false))
   service = await start(app.getPath('userData'), {
+    storage: canRemember ? safeStorage : undefined,
     desktop: true,
     chooseFolder: async (name) => {
       const choice = await dialog.showOpenDialog(win, {
