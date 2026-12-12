@@ -2,19 +2,19 @@
 
 [简体中文](README.md) · [MIT license](LICENSE) · [Research notes](docs/research.md) · [Provider guide](docs/provider-apis.md) · [Release checks](docs/ux-report-v0.3.0.md) · [Get v0.3.0](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0)
 
-A bilingual desktop AI workspace. Your computer hosts the server, stores chats and schedules tasks. Local inference is the default. Once installed, the managed model works offline without an account or key. Version 0.3.0 adds optional **bring your own key (BYOK)** on desktop and in the localhost browser app.
+Create AI assistants on your Mac and chat one-on-one or in groups. Start with the built-in assistants or click **+** next to **My bots** to create your own. Each assistant has its own instructions and editable memory. groklocal runs the local service and schedules routines on your computer. After the initial model download, you can work offline without an account. You can also bring your own API key (BYOK) for a cloud model in the desktop app or localhost browser version.
 
-![groklocal desktop in English](docs/desktop-en.png)
+![A weekly update with Pixel and a custom editor](website/assets/desktop-en.png)
 
 ## Mist desktop
 
 Mist uses a monochrome G, geometric bot icons and a collapsible sidebar. Start typing in the center of a new chat. Use **+** to attach text, apply a skill or request Markdown output. The top right shows model status and local files. A blue dot on the folder means a file is waiting for review.
 
-**Offline website** — [Download the source ZIP](https://github.com/yxl-lab/groklocal/archive/refs/heads/main.zip) and extract it. In [website/](website/), open `en.html` for English or `index.html` for Chinese. All assets are local. You can download the app and source without signing in to GitHub.
+**[Download the bilingual website](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-website.zip)** — Extract the ZIP and open `en.html` for English or `index.html` for Chinese. All assets are local. [Website source](website/).
 
 ## Quick start
 
-1. On Apple silicon, download and unzip `groklocal-mac-arm64.zip` from Releases. Move groklocal to Applications and open it. The Mac app is ad hoc signed and has no Apple notarization. If macOS blocks the download, build from source below.
+1. On Apple silicon, [download the Mac app](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip) and unzip `groklocal-mac-arm64.zip`. Move groklocal to Applications and open it. The Mac app is ad hoc signed and has no Apple notarization. If macOS blocks the download, build from source below.
 2. Click **EN** in the bottom left. Choose **Set up model → Local models → Download and install**. This fetches [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) and [Qwen3-0.6B Q8](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF), about 660 MB combined. The installer verifies size and SHA-256. You can cancel or close the dialog while the app keeps running. Click **Start chatting** after installation. The first reply can take tens of seconds.
 3. Alternatively, run Ollama or LM Studio locally. Refresh the model list in Settings and select a model. Automatic selection prefers the managed model when available. Consider a larger local model for demanding coding or writing.
 4. Press Enter to send, Shift + Enter for a line break, Cmd/Ctrl + K to search, Cmd/Ctrl + N for a new chat, Cmd/Ctrl + B to toggle the sidebar and Cmd/Ctrl + comma for settings. Unsent drafts last until you quit.
@@ -25,7 +25,7 @@ Mist uses a monochrome G, geometric bot icons and a collapsible sidebar. Start t
 
 You can chat without downloading a local model. Routines still require a local model.
 
-1. Open **Set up model** or **Settings → API keys (BYOK)**. Choose a provider and verify the destination and account region.
+1. Pick an assistant or group first. Open **Set up model** or **Settings → API keys (BYOK)**. Choose a provider and verify the destination and account region.
 2. Pick a suggestion or enter a model ID available to your account. Paste your key. Each endpoint has one key and model. The optional **Test connection** sends a short fixed message without any chat data. It may incur a charge.
 3. Click **Save**, then **Use in this chat**, or choose a saved model in the composer. Saving alone leaves the chat in its current mode. Switching chats, starting a chat or restarting the app restores local mode. To switch back immediately, choose **Exit external mode** from the model menu.
 4. Review the provider, model and context each time you send or resend. For a group, check the responding bots and maximum number of calls. Canceling keeps the draft. The provider may charge per request or for usage.
@@ -58,7 +58,7 @@ Choose **Save as file** under a reply. Review and approve the Markdown to save i
 ## Features and limits
 
 - **Bots**. Plan with Nova, analyze sources with Sage, write with Pixel and code with Atlas. Create, edit or hide bots. Each bot has instructions and persistent memory you can edit or add to from a response.
-- **Groups**. Up to eight bots respond in sequence, building on earlier answers. Mention `@Sage` to address one. Group messages are shared, so bots can reveal information from their memory or sources in their replies.
+- **Groups**. Select 2–8 assistants per group. This limit applies only to the group. They reply in order and can build on earlier answers. Mention `@Sage` to address one. Group messages are shared, so bots can reveal information from their memory or sources in their replies.
 - **Sources**. Attach up to five UTF-8 text files per turn, up to 64,000 characters each and 128,000 combined. The desktop folder picker grants ongoing read access to top-level TXT, MD, CSV and JSON files up to 64 KiB each. A turn can use up to 60 filenames and excerpts from the five newest qualifying files. Hidden files, symlinks and some sensitive names are skipped. Choose a dedicated folder because name filters cannot detect every secret. Long inputs and history are clipped to fit model context.
 - **Routines**. Schedule once, daily, on weekdays or weekly in local time. Run immediately, pause or resume. Closing the window on Mac keeps the service running. A sleeping computer or closed app catches up once on return. Model failures appear in chat.
 

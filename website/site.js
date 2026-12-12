@@ -1,9 +1,20 @@
 // The bilingual pages, installation steps, prompts, FAQ and links also work without JavaScript.
 const language = document.querySelector('.language')
 const currentTab = new URL(location.href).searchParams.get('assistant')
-const sections = ['#home', '#main', '#assistants', '#privacy', '#byok', '#install', '#faq']
+const sections = [
+  '#home',
+  '#main',
+  '#assistants',
+  '#examples',
+  '#privacy',
+  '#byok',
+  '#install',
+  '#faq',
+  '#cost'
+]
 function preserveSection() {
   language.hash = sections.includes(location.hash) ? location.hash : ''
+  if (location.hash === '#cost') document.querySelector('#cost').open = true
 }
 preserveSection()
 window.addEventListener('hashchange', preserveSection)
@@ -50,10 +61,12 @@ const buttons = panels.map((panel, index) => {
   button.id = 'tab-' + panel.id
   button.setAttribute('role', 'tab')
   button.setAttribute('aria-controls', panel.id)
+  panel.tabIndex = 0
   panel.setAttribute('role', 'tabpanel')
   panel.setAttribute('aria-labelledby', button.id)
   panel.removeAttribute('aria-label')
   button.addEventListener('click', () => select(index))
+  button.translate = false
   picker.append(button)
   return button
 })
@@ -102,8 +115,9 @@ copyRow.querySelector('button').addEventListener('click', async () => {
   const quote = panels[selected].querySelector('blockquote')
   try {
     await navigator.clipboard.writeText(quote.innerText.trim())
-    confirmation.textContent = confirmation.dataset.success
+    if (!quote.closest('article').hidden) confirmation.textContent = confirmation.dataset.success
   } catch {
+    if (quote.closest('article').hidden) return
     const selection = window.getSelection()
     const range = document.createRange()
     range.selectNodeContents(quote)

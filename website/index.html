@@ -3,20 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>groklocal · Mac 上的本地 AI 助手，支持自带 API 密钥</title>
+    <title>groklocal · 在 Mac 上定制你的 AI 助手</title>
     <meta
       name="description"
-      content="在 Mac 上用四位 AI 助手整理会议记录、制定计划、润色文字、检查代码。默认用本地模型，下载后可离线工作。也可自带 API 密钥（BYOK）选择云端模型，每次外发前确认。"
+      content="开源桌面应用 groklocal 让你按需创建 AI 助手，单独对话或组建群聊，整理文档、撰写周报、安排定时任务。装好本地模型后可离线使用，也能自带 API 密钥连接云端。"
     />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content="groklocal · 四位 AI 助手，一台 Mac" />
+    <meta property="og:title" content="groklocal · 在 Mac 上定制你的 AI 助手" />
     <meta
       property="og:description"
-      content="默认在本机处理资料和定时任务。也可用自己的 API 密钥为当前对话选择云端模型。"
+      content="开源桌面应用 groklocal 让你按需创建 AI 助手，单独对话或组建群聊，整理文档、撰写周报、安排定时任务。装好本地模型后可离线使用，也能自带 API 密钥连接云端。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:image" content="assets/desktop-zh.png" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/desktop-zh.png"
+    />
+    <meta property="og:image:alt" content="助手在群聊中一起整理周报" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
     <link rel="alternate" hreflang="zh-CN" href="index.html" />
     <link rel="alternate" hreflang="en" href="en.html" />
@@ -27,21 +31,34 @@
     <a class="skip" href="#main">跳到正文</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#home"
+        <a class="brand" translate="no" href="#home"
           ><img src="assets/logo.svg" alt="" width="29" height="29" />groklocal</a
         >
         <nav aria-label="网站导航" id="menu">
-          <a href="#assistants">助手与用法</a>
+          <a href="#assistants">自定义助手</a>
+          <a href="#examples">用法示例</a>
+          <a href="#install">安装指南</a>
           <a href="#privacy">本地与隐私</a>
           <a href="#byok">API 密钥</a>
-          <a href="#install">安装指南</a>
           <a href="#faq">常见问题</a>
         </nav>
         <div class="actions">
-          <a class="language" href="en.html" lang="en" hreflang="en"
+          <a
+            class="language"
+            translate="no"
+            href="en.html"
+            lang="en"
+            hreflang="en"
+            aria-label="Switch to English"
             ><img src="assets/language.svg" alt="" />English</a
           >
-          <a class="button small" href="#install">下载</a>
+          <a
+            class="button small"
+            aria-label="下载 Mac 版，适用于 Apple 芯片"
+            data-download
+            href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+            >下载</a
+          >
           <button
             class="toggle"
             aria-label="导航菜单"
@@ -55,37 +72,84 @@
     <main id="main">
       <section class="hero">
         <div class="wrap">
-          <h1>四位 AI 助手，<wbr />一台 Mac。</h1>
+          <h1>在 Mac 上<span>定制你的 AI 助手</span></h1>
           <p>
-            从整理会议记录到检查代码，交给在你电脑上运行的助手。<br />装好本地模型就能离线用，也可以<a
-              class="inline"
-              href="#byok"
-              >自带 API 密钥</a
+            让写作助手把会议记录整理成周报，再请审稿助手在同一个群聊里检查遗漏。<br />groklocal
+            默认在本机运行。下载模型后可离线使用，也能<a class="inline" href="#byok">自带 API 密钥</a
             >连接云端。
           </p>
           <div class="cta">
-            <a class="button" href="#install"><img src="assets/download.svg" alt="" />下载 Mac 版</a>
-            <a class="jump" href="#assistants">看看用法<img src="assets/down.svg" alt="" /></a>
+            <a
+              class="button"
+              data-download
+              href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+              ><img src="assets/download.svg" alt="" />下载 Mac 版</a
+            >
+            <a class="jump" href="#install">安装指南<img src="assets/down.svg" alt="" /></a>
           </div>
-          <p class="meta">v0.3.0 <span>·</span> Apple 芯片 <span>·</span> MIT 开源</p>
-          <a class="screen" href="assets/desktop-zh.png" aria-label="放大查看 groklocal 中文界面">
+          <p class="meta">
+            适用于 Apple 芯片 <span>·</span> v0.3.0 预发布版 <span>·</span>
+            <a href="https://github.com/yxl-lab/groklocal/blob/main/LICENSE">MIT 开源</a>
+          </p>
+          <a
+            class="screen"
+            href="assets/desktop-zh.png"
+            aria-label="放大查看项目周报群聊，侧栏里有预置助手和自建的审稿助手、翻译助手，输入框中已附上会议纪要"
+          >
             <img
               src="assets/desktop-zh.png"
-              width="1320"
-              height="813"
+              width="1120"
+              height="680"
               fetchpriority="high"
-              alt="groklocal 中文桌面界面，左侧为助手和最近对话，中央可输入问题并选择模型"
+              alt="项目周报群聊，侧栏里有预置助手和自建的审稿助手、翻译助手，输入框中已附上会议纪要"
             />
             <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
           </a>
         </div>
       </section>
-      <section id="assistants" class="wrap section">
-        <h2>今天想做点什么？</h2>
-        <p class="lead">每位助手都有自己的指令和记忆。想听几种意见时，可以把他们拉进同一个群聊。</p>
+      <section class="wrap section feature" id="assistants">
+        <div class="feature-copy">
+          <h2>按工作需要添加助手</h2>
+          <p class="lead">
+            你可以直接使用预置助手，也可以随时创建新助手。每位助手都能有自己的角色、指令和长期记忆。
+          </p>
+          <h3>创建一位审稿助手</h3>
+          <p>
+            点侧栏「我的助手」旁的
+            ＋，取一个新名字。在「角色和指令」里写下“先给出修改稿，再解释关键改动”，把读者和语气偏好填进「长期记忆」，然后点「保存」。
+          </p>
+          <h3>单独聊，或让几位助手接力</h3>
+          <p>
+            点名字就能单独对话。要一起写周报，先在侧栏选 Pixel，再点「我的助手」旁的双人图标。保留已选的
+            Pixel，勾选审稿助手，点「创建群聊」。每个群聊可选 2–8 位助手，按选择顺序回复。
+          </p>
+          <h3>把常用指令留到下次</h3>
+          <p>
+            在发出的消息下点「另存为技能」，下次从「技能库」调用。也可以选「设为定时任务」，让一位助手每周五用本地模型整理进展。任务会复制指令，不会带上原消息的附件。
+          </p>
+        </div>
+        <a
+          class="screen settings"
+          href="assets/create-zh.png"
+          aria-label="放大查看创建助手窗口中的名称、角色和指令、长期记忆示例"
+        >
+          <img
+            src="assets/create-zh.png"
+            width="480"
+            height="479"
+            alt="创建助手窗口中的名称、角色和指令、长期记忆示例"
+          />
+          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+        </a>
+      </section>
+      <section id="examples" class="wrap section">
+        <h2>试试预置助手</h2>
+        <p class="lead">
+          初次打开就有这四位助手，你可以按需再添加。选一个示例，把指令和自己的资料一起发给对应的助手。
+        </p>
         <div class="playbook">
-          <div class="picker" aria-label="选择助手" hidden></div>
+          <div class="picker" translate="no" aria-label="选择助手" hidden></div>
           <div>
             <article id="nova" aria-label="Nova" data-role="规划">
               <h3>把待办排进一周</h3>
@@ -97,8 +161,8 @@
             <article id="sage" aria-label="Sage" data-role="调研">
               <h3>把会议记录变成周报</h3>
               <p>
-                为 Sage
-                选择只读的会议记录文件夹，设为每周五执行。展开回复中的文件名，回到原文核实进度和日期。
+                点 Sage
+                旁的「…」，在「只读资料文件夹」下选择一个专放会议记录的目录。发送指令后，设为每周五执行。展开回复下方的文件名列表，再到原文件中核对日期。
               </p>
               <blockquote>
                 按项目整理本周进展、下一步、负责人和截止日期。每一条都标注来源文件。没有明确提及的信息，请写“待确认”。
@@ -106,7 +170,11 @@
             </article>
             <article id="pixel" aria-label="Pixel" data-role="写作">
               <h3>把更新日志写给用户看</h3>
-              <p>把习惯的语气写进 Pixel 的记忆，附上版本记录。审阅后，可以把回复保存成 Markdown 文件。</p>
+              <p>
+                把习惯的语气写进 Pixel
+                的记忆，附上版本记录。在回复下点「保存为文件」，审阅后点「批准保存」，就能得到 Markdown
+                文件。
+              </p>
               <blockquote>
                 把更新记录改成三条简短的发布说明。先写用户能做什么，再说在哪里找到入口。保留界面上的原始按钮名称。
               </blockquote>
@@ -125,59 +193,122 @@
           </div>
         </div>
       </section>
+      <section id="install" class="wrap section split">
+        <div>
+          <h2>从下载到第一次对话</h2>
+          <p class="lead">适用于搭载 Apple 芯片的 Mac <span>·</span> v0.3.0 预发布版</p>
+          <a
+            class="button"
+            data-download
+            href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+            ><img src="assets/download.svg" alt="" />下载 Mac 版</a
+          >
+          <p class="notice">ZIP · 121 MB · 无需登录 GitHub</p>
+          <div class="resources">
+            <a class="inline" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0"
+              >版本说明</a
+            >
+            <a
+              class="inline"
+              data-sums
+              href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS"
+              >SHA-256 校验值</a
+            >
+          </div>
+          <p class="notice">
+            此版本采用临时签名，尚未通过 Apple 公证。若 macOS 阻止打开，请参考<a
+              class="inline"
+              href="https://github.com/yxl-lab/groklocal/blob/main/README.md#从源码运行"
+              >源码运行指南</a
+            >。
+          </p>
+        </div>
+        <ol>
+          <li>
+            <h3>打开应用，选一位助手</h3>
+            <p>
+              解压 <code>groklocal-mac-arm64.zip</code>，把 groklocal
+              拖到「应用程序」并打开。第一次可以直接用 Nova，也可以点「我的助手」旁的 ＋
+              <a href="#assistants">创建助手</a>。
+            </p>
+          </li>
+          <li>
+            <h3>选择生成回复的模型</h3>
+            <p>
+              <strong>本地使用</strong>　点「设置模型」→「本地模型」→「下载并安装」。首次需联网下载
+              Qwen3-0.6B 和 llama.cpp，合计约 660 MB。装好后点「开始对话」。如果已在 Ollama 或 LM Studio
+              加载模型，回到 groklocal 的「设置」里重新检测并选择它。
+            </p>
+            <p>
+              <strong>云端使用</strong>　已有服务商的密钥？可以跳过本地下载，直接<a href="#byok"
+                >配置 API 密钥</a
+              >并点「在此对话使用」。
+            </p>
+          </li>
+          <li>
+            <h3>发出第一条消息</h3>
+            <p>
+              在当前对话输入“小林周四交初稿，小夏周五审稿。请整理成待办清单。”按
+              <kbd>Enter</kbd> 发送。首次加载本地模型可能需要数十秒。使用云端模型时，确认后才会发出。
+            </p>
+          </li>
+        </ol>
+      </section>
       <section id="privacy">
         <div class="wrap section">
-          <h2>你的电脑，就是服务器。</h2>
+          <h2>你的电脑就是服务器</h2>
           <p class="lead">
-            默认使用本地模型，无需注册应用账号或填写 API 密钥。「自动」模式和定时任务只使用本地模型。
+            groklocal
+            在你的电脑上运行本地服务，保存对话、助手设置和定时任务。只有这台电脑能直接连接这个服务。
           </p>
           <div class="principles">
             <div>
               <img src="assets/cpu.svg" alt="" width="26" height="26" />
-              <h3>模型在本机运行</h3>
+              <h3>断网也能对话</h3>
               <p>
-                下载模型和引擎后就能断网使用。本机服务只监听
-                <code>127.0.0.1</code>，同一网络里的其他电脑无法直接连接。
+                装好内置模型和引擎后，无需联网、注册账号或填写 API 密钥。自动选模和定时任务只使用本地模型。
               </p>
             </div>
             <div>
               <img src="assets/folder.svg" alt="" width="26" height="26" />
-              <h3>由你选择资料</h3>
+              <h3>选择助手能读的资料</h3>
               <p>
-                可以单次添加文本附件，也可以给助手指定一个只读目录。本地模型会读取目录中的近期资料，你随时可以断开授权。发往云端的请求默认不附加目录摘录。
+                用输入框旁的 ＋
+                添加文本文件。需要反复查阅时，在已保存的助手旁点「…」，选择专用的只读资料文件夹，随时可以断开。
               </p>
             </div>
             <div>
               <img src="assets/check.svg" alt="" width="26" height="26" />
-              <h3>审阅后再保存</h3>
+              <h3>审阅后再保存文件</h3>
               <p>
-                需要导出 Markdown
-                时，先检查内容，再批准写入本机文件夹。对话记录单独保存，拒绝导出不会删除聊天内容。
+                将回复保存为 Markdown
+                前，先检查内容并批准。对话和附件文本会另行以明文保存在本机，拒绝保存文件也会保留对话。
               </p>
             </div>
           </div>
         </div>
       </section>
-      <section id="byok" class="wrap section">
-        <div class="model-options">
-          <h2>用自己的 API 密钥</h2>
+      <section id="byok" class="wrap section feature">
+        <div class="feature-copy">
+          <h2>想用云端模型？</h2>
           <p class="lead">
-            想用云端模型时，可以为当前对话选择服务商。切换对话或新建对话，就会回到本地模式。
+            给当前对话选择服务商，用自己的 API
+            密钥连接。切换助手、新建或切换对话、重启应用，都会回到本地模式。
           </p>
-          <h3>在应用里配置</h3>
+          <h3>在应用里设置密钥</h3>
           <p>
-            打开「设置模型」或「设置」，找到「API 密钥 (BYOK)」。每个服务入口可保存一组密钥和模型
-            ID。保存不会切换模型。点「在此对话使用」，或在输入框里选择服务商。
+            打开「设置模型」或「设置」→「API 密钥 (BYOK)」。选服务商和模型
+            ID，粘贴密钥，点「保存」，再点「在此对话使用」。仅保存密钥不会切换模型。
           </p>
           <h3>每次发送前确认</h3>
           <p>
-            确认后，服务商会收到本条消息、本次附件、角色指令、当前技能和群聊本轮消息。对话历史、助手记忆、授权目录资料默认关闭，可以分别勾选。
+            核对接收方和资料范围。确认后，服务商会收到本次消息、附件、助手指令、所选技能，以及群聊本轮已有的回复。近期对话、长期记忆和文件夹资料需要单独勾选，默认不发送。
           </p>
-          <p>模型调用和测试连接都可能产生费用。<a class="inline" href="#faq">了解费用与密钥保存方式</a></p>
-          <h3>可选服务</h3>
+          <p>对话和测试连接都可能计费。<a class="inline" href="#cost">查看费用说明</a></p>
+          <h3>支持的服务商</h3>
           <p class="providers">
-            OpenAI、Anthropic、Google Gemini、xAI、DeepSeek、Qwen（中国大陆或新加坡）、Moonshot Kimi、智谱
-            GLM、Mistral、OpenRouter 和 Groq。
+            OpenAI、Anthropic Claude、Google Gemini、xAI Grok、DeepSeek、Qwen（中国大陆或新加坡）、Moonshot
+            Kimi、智谱 GLM、Mistral、OpenRouter 和 Groq。
           </p>
         </div>
         <a class="screen settings" href="assets/byok-zh.png" aria-label="放大查看 API 密钥设置">
@@ -190,51 +321,18 @@
           <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
         </a>
       </section>
-      <section id="install" class="wrap section split">
-        <div>
-          <h2>在 Mac 上开始</h2>
-          <p class="lead">v0.3.0 预发布版 <span>·</span> 适用于 Apple 芯片</p>
-          <a class="button" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0"
-            ><img src="assets/download.svg" alt="" />前往 GitHub 下载</a
-          >
-          <p class="notice">无需登录 GitHub。安装包和 SHA-256 校验文件均可直接下载。</p>
-        </div>
-        <ol>
-          <li>
-            <h3>下载并解压</h3>
-            <p>
-              在发布页的 Assets 中下载 <code>groklocal-mac-arm64.zip</code>。解压后，将 groklocal
-              拖入「应用程序」并打开。
-            </p>
-            <p>
-              此版本采用临时签名，尚未通过 Apple 公证。若 macOS 阻止启动，可以按<a
-                href="https://github.com/yxl-lab/groklocal/blob/main/README.md#从源码运行"
-                >源码运行指南</a
-              >操作。
-            </p>
-          </li>
-          <li>
-            <h3>选择模型</h3>
-            <p>
-              在首页点「设置模型」，选择「下载并安装」，获取 Qwen3-0.6B 和 llama.cpp，合计约 660
-              MB。若本机已运行 Ollama 或 LM Studio，也可选择其中的模型。
-            </p>
-            <p>要使用云端模型，请先在应用里<a href="#byok">设置你的 API 密钥</a>，再从输入框选择服务商。</p>
-          </li>
-          <li>
-            <h3>开始第一次对话</h3>
-            <p>
-              选择 Nova，粘贴待办清单并按
-              Enter。云端消息需要确认后才会发出。本地模型第一次加载可能需要数十秒。按 <kbd>⌘</kbd>
-              <kbd>K</kbd> 可以找回之前的对话。
-            </p>
-          </li>
-        </ol>
-      </section>
       <section id="faq" class="wrap section split">
         <h2>常见问题</h2>
         <div>
           <details>
+            <summary>可以创建多少位助手？</summary>
+            <p>
+              当前版本没有设置助手总数上限。除了四位预置助手，还可以点「我的助手」旁的
+              ＋，用不同的名字创建更多助手。每个群聊可选 2–8 位，输入
+              <code>@名字</code> 可指定回复者。没有匹配到成员时，全员都会依次回复。
+            </p>
+          </details>
+          <details id="cost">
             <summary>测试连接和使用 API 会收费吗？</summary>
             <p>
               费用取决于服务商、模型和用量。群聊中每位回复的助手都会调用一次模型。「测试连接」会向服务商发送一条固定短消息，不带对话内容，也可能计费。用内置模型离线对话不会产生
@@ -244,7 +342,7 @@
           <details>
             <summary>退出应用后，API 密钥会保留吗？</summary>
             <p>
-              在桌面端勾选记住密钥后，应用会使用系统加密保存密钥。不勾选时，密钥仅在本机服务运行期间保留。通过
+              系统支持加密时，可以在桌面端勾选「在此电脑上加密记住密钥」。不勾选时，密钥仅在本机服务运行期间保留。通过
               localhost 使用浏览器版时也只临时保留，关闭浏览器标签页不会停止本机服务。从 groklocal
               删除密钥后，仍需到服务商后台才能撤销密钥。
             </p>
@@ -252,7 +350,9 @@
           <details>
             <summary>使用云端模型时，能只分享部分资料吗？</summary>
             <p>
-              每次确认时可单独选择是否发送近期对话和历史附件、助手记忆、授权目录中的文件名和摘录。这三项默认关闭。即使全部关闭，本次输入和附件、角色指令、当前技能和群聊本轮消息仍会发给服务商。外发内容适用服务商的数据政策。涉及敏感资料时，请取消发送并改用本地模型。
+              发送前可以分别勾选近期对话与历史附件、助手记忆、已授权文件夹中的文件名和摘录。这三项默认关闭。即使全部关闭，本次输入和附件、角色指令、当前技能和群聊本轮消息仍会发给服务商。外发内容适用服务商的数据政策。使用
+              OpenRouter
+              时，它会把请求转发给所选模型的推理服务商。涉及敏感资料时，请取消发送并改用本地模型。
             </p>
           </details>
           <details>
@@ -273,32 +373,38 @@
             </p>
           </details>
           <details>
-            <summary>合上电脑后，定时任务还会运行吗？</summary>
+            <summary>定时任务什么时候运行？</summary>
             <p>
+              可以按本机时间执行一次，或每天、每个工作日、每周重复。结果保存在对话里。请连接本地模型，保持
               Mac
-              保持唤醒且应用仍在运行时，关闭窗口不影响定时任务。电脑休眠或完全退出应用期间无法执行，恢复后每个错过时间的任务会补跑一次。
+              唤醒和应用运行。只关闭窗口不影响任务。电脑休眠或完全退出应用期间无法执行，恢复后每个错过时间的任务会补跑一次。
             </p>
           </details>
           <details>
             <summary>我能换用更大的模型吗？</summary>
             <p>
-              可以。启动本机 Ollama 或 LM
-              Studio，加载适合电脑内存的模型，再回到设置里刷新列表。第三方服务可能转发请求，处理私人资料前请关闭云端转发与
+              可以。内置的轻量模型适合入门。处理长文或复杂代码时，可以启动 Ollama 或 LM Studio
+              的本地服务，加载适合电脑内存的模型，再回到设置里刷新列表。第三方服务可能转发请求，处理私人资料前请关闭云端转发与
               LM Link。
             </p>
           </details>
           <details>
             <summary>支持 Intel Mac、Windows 或 Linux 吗？</summary>
             <p>
-              当前预发布包仅面向 Apple 芯片 Mac。其他平台可以尝试从源码运行，但尚未完成实机验证。在 Windows
-              和 Linux 上使用本地模型需要另行启动本地模型服务。
+              当前安装包适用于搭载 Apple 芯片的 Mac。其他平台可以尝试<a
+                class="inline"
+                href="https://github.com/yxl-lab/groklocal/blob/main/README.md#从源码运行"
+                >从源码运行</a
+              >，尚未完成实机验证。在 Windows 和 Linux 上使用本地模型需要另行启动本地模型服务。
             </p>
           </details>
         </div>
       </section>
     </main>
     <footer class="wrap">
-      <a class="brand" href="#home"><img src="assets/logo.svg" width="25" height="25" alt="" />groklocal</a>
+      <a class="brand" translate="no" href="#home"
+        ><img src="assets/logo.svg" width="25" height="25" alt="" />groklocal</a
+      >
       <p>独立开发的桌面应用，与 xAI 无隶属关系。</p>
       <a class="external" href="https://github.com/yxl-lab/groklocal"
         >查看 GitHub 源码<img alt="" src="assets/link.svg"

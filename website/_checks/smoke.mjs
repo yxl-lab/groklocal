@@ -2,10 +2,16 @@
 import { strict as assert } from 'node:assert'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
+import { pathToFileURL } from 'node:url'
+import { resolve, sep } from 'node:path'
 import { readFile } from 'node:fs/promises'
 
-const root = new URL('../', import.meta.url)
-const { version } = JSON.parse(await readFile(new URL('../package.json', root), 'utf8'))
+const root = process.env.GROKLOCAL_WEBSITE_DIR
+  ? pathToFileURL(resolve(process.env.GROKLOCAL_WEBSITE_DIR) + sep)
+  : new URL('../', import.meta.url)
+const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'))
+const downloadBase = 'https://github.com/yxl-lab/groklocal/releases/download/v' + version + '/'
+const appZip = downloadBase + 'groklocal-mac-arm64.zip'
 const providers = [
   'OpenAI',
   'Anthropic',
@@ -45,14 +51,17 @@ try {
   const results = []
   for (const [width, file, scheme] of [
     [320, 'index.html', 'file'],
+    [320, 'en.html', 'http'],
     [390, 'en.html', 'http'],
+    [390, 'index.html', 'file'],
     [768, 'index.html', 'http'],
+    [881, 'en.html', 'http'],
     [1024, 'en.html', 'file'],
     [1440, 'index.html', 'http']
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' })
     const errors = []
-    page.setDefaultTimeout(3500)
+    page.setDefaultTimeout(7000)
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('requestfailed', (req) => errors.push(req.url()))
     page.on('response', (res) => {
@@ -84,6 +93,41 @@ try {
         [...document.querySelectorAll('a[href^="#"]')].every((a) => document.querySelector(a.hash))
       )
     )
+    const zh = initialLanguage === 'zh-CN'
+    const headings = await page
+      .locator(
+        'h1,title,meta[name="description"],meta[property="og:description"],meta[property="og:title"]'
+      )
+      .evaluateAll((els) => els.map((el) => el.content || el.textContent))
+    assert.equal(headings.length, 5)
+    for (const line of headings) {
+      assert.doesNotMatch(line, /四[位个]|four (?:ai )?assistants|one mac|一台 Mac/i)
+      assert.match(line, zh ? /定制|创建/ : /creat|custom/i)
+    }
+    assert.match(await page.locator('#assistants').innerText(), zh ? /我的助手/ : /My bots/)
+    assert.match(await page.locator('#assistants').innerText(), /2–8/)
+    assert.match(await page.locator('#examples .lead').innerText(), zh ? /添加/ : /add more/i)
+    assert.match(
+      await page.locator('#faq details:first-child p').textContent(),
+      zh ? /没有设置助手总数上限/ : /no fixed cap/i
+    )
+    for (const element of ['header', '.hero', '#install']) {
+      const direct = page.locator(element + ' [data-download]')
+      assert.equal(await direct.getAttribute('href'), appZip)
+      assert.ok(await direct.isVisible())
+    }
+    assert.equal(await page.locator('[data-sums]').getAttribute('href'), downloadBase + 'SHA256SUMS')
+    assert.equal(await page.locator('.language').getAttribute('translate'), 'no')
+    assert.equal(await page.locator('.screen > img').count(), 3)
+    for (const img of await page.locator('.screen > img').all()) {
+      assert.ok((await img.getAttribute('src')).endsWith(zh ? '-zh.png' : '-en.png'))
+    }
+    const steps = await page.locator('#install li').allInnerTexts()
+    assert.equal(steps.length, 3)
+    assert.match(steps[0], /Nova/)
+    assert.match(steps[1], zh ? /在此对话使用/ : /Use in this chat/)
+    assert.match(steps[2], /Enter/)
+    assert.doesNotMatch(steps[2], /Nova/)
     const release = await page.locator('[data-release]').getAttribute('href')
     assert.equal(release, 'https://github.com/yxl-lab/groklocal/releases/tag/v' + version)
     assert.ok((await page.locator('.meta').innerText()).includes('v' + version))
@@ -109,6 +153,7 @@ try {
       assert.equal(await page.locator('dialog').isVisible(), false)
     }
     await preview('.hero')
+    await preview('#assistants')
     await page.locator('.hero .inline').click()
     assert.match(page.url(), /#byok$/)
     const listed = (await page.locator('.providers').innerText()).replace(/\s+/g, ' ')
@@ -118,8 +163,9 @@ try {
     await page.locator('.language').click()
     assert.match(page.url(), /#byok$/)
     assert.notEqual(await page.locator('html').getAttribute('lang'), initialLanguage)
-    await page.locator('#byok a[href="#faq"]').click()
-    assert.match(page.url(), /#faq$/)
+    await page.locator('#byok a[href="#cost"]').click()
+    assert.match(page.url(), /#cost$/)
+    await page.locator('#cost[open]').waitFor()
     await page.locator('.language').click()
     assert.equal(await page.locator('html').getAttribute('lang'), initialLanguage)
     if (width <= 880) {
@@ -132,6 +178,9 @@ try {
     await page.locator('nav a[href="#assistants"]').click()
     assert.match(page.url(), /#assistants$/)
     if (width <= 880) assert.equal(await page.locator('.toggle').getAttribute('aria-expanded'), 'false')
+    if (width <= 880) await page.locator('.toggle').click()
+    await page.locator('nav a[href="#examples"]').click()
+    assert.match(page.url(), /#examples$/)
     const tabs = page.getByRole('tab')
     assert.equal(await tabs.count(), 4)
     await tabs.first().click()
@@ -153,14 +202,17 @@ try {
     assert.equal(await page.evaluate(() => window.getSelection().toString().trim() === window.sample), true)
     await page.locator('.language').click()
     assert.notEqual(await page.locator('html').getAttribute('lang'), initialLanguage)
-    assert.match(page.url(), /assistant=atlas#assistants$/)
+    assert.match(page.url(), /assistant=atlas#examples$/)
     assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
-    await page.locator('.cta .button').click()
+    await page.locator('.cta .jump').click()
     assert.match(page.url(), /#install$/)
     await page.locator('#install a[href="#byok"]').click()
     assert.match(page.url(), /#byok$/)
-    for (const summary of await page.locator('summary').all()) await summary.click()
-    assert.equal(await page.locator('details[open]').count(), 8)
+    const items = await page.locator('details').all()
+    for (const item of items) {
+      if (!(await item.evaluate((el) => el.open))) await item.locator('summary').click()
+    }
+    assert.equal(await page.locator('details[open]').count(), 9)
     assert.equal(await overflow(), false)
     assert.deepEqual(errors, [])
     results.push([width, scheme, initialLanguage])
@@ -173,6 +225,8 @@ try {
   for (const file of ['index.html', 'en.html']) {
     await staticPage.goto(new URL(file, root).href)
     assert.equal(await staticPage.getByRole('article').count(), 4)
+    assert.equal(await staticPage.locator('.hero [data-download]').getAttribute('href'), appZip)
+    assert.equal(await staticPage.locator('#assistants .screen').isVisible(), true)
     await staticPage.locator('nav a[href="#byok"]').click()
     assert.match(staticPage.url(), /#byok$/)
     assert.equal(await staticPage.locator('.providers').isVisible(), true)

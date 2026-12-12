@@ -3,20 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>groklocal · Local AI assistants for Mac with optional BYOK</title>
+    <title>groklocal · Create AI assistants on your Mac</title>
     <meta
       name="description"
-      content="Four AI assistants for Mac. Use a local model offline or bring your own API key (BYOK) for a cloud model. Confirm what you share before each cloud request."
+      content="Create custom AI assistants, chat with them in groups and schedule reports on your Mac. Work offline with a local model or use your own API key for cloud models."
     />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content="groklocal · Four AI assistants. One Mac." />
+    <meta property="og:title" content="groklocal · Create AI assistants on your Mac" />
     <meta
       property="og:description"
-      content="Work offline with a local model. Use your own API key to choose a cloud model for the current conversation."
+      content="Create custom AI assistants, chat with them in groups and schedule reports on your Mac. Work offline with a local model or use your own API key for cloud models."
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="assets/desktop-en.png" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/desktop-en.png"
+    />
+    <meta property="og:image:alt" content="A group chat for preparing a weekly update" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
     <link rel="alternate" hreflang="zh-CN" href="index.html" />
     <link rel="alternate" hreflang="en" href="en.html" />
@@ -27,21 +31,34 @@
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#home"
+        <a class="brand" translate="no" href="#home"
           ><img src="assets/logo.svg" alt="" width="29" height="29" />groklocal</a
         >
         <nav aria-label="Main" id="menu">
           <a href="#assistants">Assistants</a>
+          <a href="#examples">Examples</a>
+          <a href="#install">Get started</a>
           <a href="#privacy">Privacy</a>
           <a href="#byok">API keys</a>
-          <a href="#install">Installation</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="actions">
-          <a class="language" href="index.html" lang="zh-CN" hreflang="zh-CN"
-            ><img src="assets/language.svg" alt="" />中文</a
+          <a
+            class="language"
+            translate="no"
+            href="index.html"
+            lang="zh-CN"
+            hreflang="zh-CN"
+            aria-label="切换到简体中文"
+            ><img src="assets/language.svg" alt="" />简体中文</a
           >
-          <a class="button small" href="#install">Download</a>
+          <a
+            class="button small"
+            aria-label="Download for Mac with Apple silicon"
+            data-download
+            href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+            >Download</a
+          >
           <button
             class="toggle"
             aria-label="Navigation menu"
@@ -55,41 +72,89 @@
     <main id="main">
       <section class="hero">
         <div class="wrap">
-          <h1>Four AI assistants. <wbr />One Mac.</h1>
+          <h1>Create AI assistants <span>on your Mac</span></h1>
           <p>
-            From meeting notes to code reviews, get help right on your Mac. <br />Work offline with a local
-            model or <a class="inline" href="#byok">use your API key</a> for a cloud model.
+            Let one assistant draft a weekly update and another review it in the same chat. <br />Work
+            offline with a local model or connect to the cloud with
+            <a class="inline" href="#byok">your own API key</a>.
           </p>
           <div class="cta">
-            <a class="button" href="#install"><img src="assets/download.svg" alt="" />Download for Mac</a>
-            <a class="jump" href="#assistants">Explore examples<img src="assets/down.svg" alt="" /></a>
+            <a
+              class="button"
+              data-download
+              href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+              ><img src="assets/download.svg" alt="" />Download for Mac</a
+            >
+            <a class="jump" href="#install">Setup guide<img src="assets/down.svg" alt="" /></a>
           </div>
-          <p class="meta">v0.3.0 <span>·</span> Apple silicon <span>·</span> MIT license</p>
+          <p class="meta">
+            Apple silicon <span>·</span> v0.3.0 prerelease <span>·</span>
+            <a href="https://github.com/yxl-lab/groklocal/blob/main/LICENSE">MIT license</a>
+          </p>
           <a
             class="screen"
             href="assets/desktop-en.png"
-            aria-label="Enlarge the groklocal desktop screenshot"
+            aria-label="Enlarge preview of a weekly update with meeting notes attached and two custom assistants, Editor and Translator, in the sidebar"
           >
             <img
               src="assets/desktop-en.png"
-              width="1320"
-              height="813"
+              width="1120"
+              height="680"
               fetchpriority="high"
-              alt="groklocal desktop with assistants and recent conversations on the left and a message field with a model picker in the center"
+              alt="a weekly update with meeting notes attached and two custom assistants, Editor and Translator, in the sidebar"
             />
             <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
           </a>
         </div>
       </section>
-      <section id="assistants" class="wrap section">
-        <h2>What’s on your mind?</h2>
+      <section class="wrap section feature" id="assistants">
+        <div class="feature-copy">
+          <h2>Give each assistant a role</h2>
+          <p class="lead">
+            Use a built-in assistant or create your own. Each can have its own instructions and memory.
+          </p>
+          <h3>Create an editor</h3>
+          <p>
+            Click + next to “My bots” and give your assistant a unique name. Under “Role and instructions”,
+            try “Show the revised text first, then explain the changes.” Add your audience and style
+            preferences to “Memory” and click “Save”.
+          </p>
+          <h3>Chat one-on-one or in a group</h3>
+          <p>
+            Click a name to chat one-on-one. For a group, select Pixel in the sidebar, then click the group
+            icon next to “My bots”. Leave Pixel selected, add your editor and click “Start chat”. Groups of
+            2–8 assistants reply in the order you select them.
+          </p>
+          <h3>Reuse a prompt or schedule it</h3>
+          <p>
+            Choose “Save as skill” under a message to reuse it in other chats. Choose “Schedule prompt” for
+            a Friday update from a local model. Routines copy the prompt. For recurring reports, connect a
+            folder of notes since attachments do not carry over.
+          </p>
+        </div>
+        <a
+          class="screen settings"
+          href="assets/create-en.png"
+          aria-label="Enlarge preview of the Create a bot window with a sample name, instructions and memory"
+        >
+          <img
+            src="assets/create-en.png"
+            width="480"
+            height="479"
+            alt="the Create a bot window with a sample name, instructions and memory"
+          />
+          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+        </a>
+      </section>
+      <section id="examples" class="wrap section">
+        <h2>Try a built-in assistant</h2>
         <p class="lead">
-          Each assistant has its own instructions and memory. Bring them into a group chat when you want a
-          second opinion.
+          A new workspace starts with these four assistants. You can add more at any time. Pick an example
+          and send the prompt with your own material.
         </p>
         <div class="playbook">
-          <div class="picker" aria-label="Choose an assistant" hidden></div>
+          <div class="picker" translate="no" aria-label="Choose an assistant" hidden></div>
           <div>
             <article id="nova" aria-label="Nova" data-role="Planning">
               <h3>Plan the week ahead</h3>
@@ -105,8 +170,9 @@
             <article id="sage" aria-label="Sage" data-role="Research">
               <h3>Turn notes into a weekly report</h3>
               <p>
-                Give Sage read-only access to a folder of meeting notes. Schedule a Friday recap, then open
-                the source list to check the dates against your notes.
+                Click “…” next to Sage and connect a dedicated folder of meeting notes as a read-only
+                source. Schedule the prompt for Fridays. Expand the filename list below the reply and check
+                the dates in the original files.
               </p>
               <blockquote>
                 For each project, summarize progress, next steps, owners and deadlines. Cite a filename for
@@ -116,8 +182,8 @@
             <article id="pixel" aria-label="Pixel" data-role="Writing">
               <h3>Write release notes for your users</h3>
               <p>
-                Save your preferred tone in Pixel’s memory and attach the changelog. Once you’ve reviewed
-                the draft, save it as a Markdown file.
+                Add your preferred tone to Pixel’s memory and attach the changelog. Click “Save as file”
+                under the reply. Review the draft, then click “Approve save” to save it as Markdown.
               </p>
               <blockquote>
                 Turn this changelog into three short release notes. Start with what people can do, then
@@ -146,69 +212,130 @@
           </div>
         </div>
       </section>
+      <section id="install" class="wrap section split">
+        <div>
+          <h2>Get started on Mac</h2>
+          <p class="lead">Macs with Apple silicon <span>·</span> v0.3.0 prerelease</p>
+          <a
+            class="button"
+            data-download
+            href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip"
+            ><img src="assets/download.svg" alt="" />Download for Mac</a
+          >
+          <p class="notice">ZIP · 121 MB · No GitHub sign-in required</p>
+          <div class="resources">
+            <a class="inline" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0"
+              >Release notes</a
+            >
+            <a
+              class="inline"
+              data-sums
+              href="https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS"
+              >SHA-256 checksums</a
+            >
+          </div>
+          <p class="notice">
+            This prerelease is ad hoc signed and has not been notarized by Apple. If macOS blocks it, see
+            the
+            <a class="inline" href="https://github.com/yxl-lab/groklocal/blob/main/README.en.md#from-source"
+              >source build guide</a
+            >.
+          </p>
+        </div>
+        <ol>
+          <li>
+            <h3>Open the app and pick an assistant</h3>
+            <p>
+              Unzip <code>groklocal-mac-arm64.zip</code>. Drag groklocal into Applications and open it.
+              Click <strong>EN</strong> at the bottom left to switch to English. Start with Nova or click +
+              next to “My bots” to <a href="#assistants">create your own</a>.
+            </p>
+          </li>
+          <li>
+            <h3>Choose a model for replies</h3>
+            <p>
+              <strong>Run locally</strong> — Go to “Set up model” → “Local models” → “Download and install”.
+              The first download includes Qwen3-0.6B and llama.cpp, about 660 MB in total. Click “Start
+              chatting” when ready. If you already have a model running in Ollama or LM Studio, refresh the
+              model list in groklocal Settings and select it.
+            </p>
+            <p>
+              <strong>Use the cloud</strong> — Have a provider key? Skip the local download,
+              <a href="#byok">add your API key</a> and click “Use in this chat”.
+            </p>
+          </li>
+          <li>
+            <h3>Send your first message</h3>
+            <p>
+              In the same chat, try “Make a checklist from these notes. Sam will send the draft on Thursday
+              and Jo will review it on Friday.” Press <kbd>Enter</kbd>. A local model can take tens of
+              seconds to load the first time. Cloud requests need your confirmation.
+            </p>
+          </li>
+        </ol>
+      </section>
       <section id="privacy">
         <div class="wrap section">
-          <h2>Your computer is the server.</h2>
+          <h2>Your computer is the server</h2>
           <p class="lead">
-            Chats start with a local model. You can use it without an account or API key. Auto mode and
-            scheduled routines use local models only.
+            groklocal runs a local service on your computer and stores your chats, assistant settings and
+            routines there. Only this computer can connect directly to the service.
           </p>
           <div class="principles">
             <div>
               <img src="assets/cpu.svg" alt="" width="26" height="26" />
-              <h3>Work offline</h3>
+              <h3>Chat offline</h3>
               <p>
-                Download the model and engine, then disconnect. The service listens only on
-                <code>127.0.0.1</code>, so other computers on your network can’t connect directly.
+                Once you install the built-in model and engine, you can chat without an internet connection,
+                account or API key. Automatic selection and routines use local models only.
               </p>
             </div>
             <div>
               <img src="assets/folder.svg" alt="" width="26" height="26" />
-              <h3>Choose what to share</h3>
+              <h3>Choose the source material</h3>
               <p>
-                Attach text files for one turn or grant read-only access to a dedicated folder. A local
-                model uses recent files as context. Cloud requests leave folder excerpts out by default.
-                Disconnect the folder at any time.
+                Use + by the message box to attach text files. To reuse a set of notes, click “…” next to a
+                saved assistant and connect a dedicated read-only folder. Disconnect it at any time.
               </p>
             </div>
             <div>
               <img src="assets/check.svg" alt="" width="26" height="26" />
-              <h3>Review before saving</h3>
+              <h3>Review files before saving</h3>
               <p>
-                Check the answer before approving a Markdown export to your computer. Your chat history is
-                saved separately, so declining an export keeps the conversation intact.
+                Review and approve a reply before saving it as Markdown. Chats and attachment text are
+                stored separately on your computer in plain text, even if you decline the file.
               </p>
             </div>
           </div>
         </div>
       </section>
-      <section id="byok" class="wrap section">
-        <div class="model-options">
-          <h2>Bring your own API key</h2>
+      <section id="byok" class="wrap section feature">
+        <div class="feature-copy">
+          <h2>Prefer a cloud model?</h2>
           <p class="lead">
-            Choose a cloud provider for the current chat. Switching chats or starting a new one returns you
-            to local mode.
+            Connect a provider to the current chat with your own API key. Switching assistants, starting or
+            switching chats, or restarting the app returns you to local mode.
           </p>
-          <h3>Connect a provider in the app</h3>
+          <h3>Set up a key in the app</h3>
           <p>
-            Open “Set up model” or Settings and find “API keys (BYOK)”. Save one key and model ID per
-            provider endpoint. Saving a key leaves the current model unchanged. Click “Use in this chat” or
-            choose the provider in the message box.
+            Open “Set up model” or “Settings” and select “API keys (BYOK)”. Choose a provider and model ID,
+            paste your key, click “Save”, then “Use in this chat”. Saving a key alone leaves the current
+            model unchanged.
           </p>
-          <h3>Confirm before each send</h3>
+          <h3>Review each request</h3>
           <p>
-            Once you confirm, the provider receives your current message and attachments, role instructions,
-            the current skill and this round of group replies. Chat history, memory and folder content are
-            separate options, all off by default.
+            Check the recipient before you send. Once you confirm, the provider receives your message,
+            attachments, assistant instructions, selected skill and earlier group replies from this round.
+            Recent history, memory and folder material each require a separate opt-in.
           </p>
           <p>
-            Providers may charge for chats and tests.
-            <a class="inline" href="#faq">Fees and key storage</a>
+            Providers may charge for chats and connection tests.
+            <a class="inline" href="#cost">How billing works</a>
           </p>
           <h3>Supported providers</h3>
           <p class="providers">
-            OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Qwen (mainland China or Singapore), Moonshot
-            Kimi, Zhipu GLM, Mistral, OpenRouter and Groq.
+            OpenAI, Anthropic Claude, Google Gemini, xAI Grok, DeepSeek, Qwen (mainland China or Singapore),
+            Moonshot Kimi, Zhipu GLM, Mistral, OpenRouter and Groq.
           </p>
         </div>
         <a class="screen settings" href="assets/byok-en.png" aria-label="Enlarge API key settings">
@@ -221,55 +348,18 @@
           <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
         </a>
       </section>
-      <section id="install" class="wrap section split">
-        <div>
-          <h2>Get started on Mac</h2>
-          <p class="lead">v0.3.0 prerelease <span>·</span> Apple silicon</p>
-          <a class="button" data-release href="https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0"
-            ><img src="assets/download.svg" alt="" />Download on GitHub</a
-          >
-          <p class="notice">Download the app and SHA-256 checksums without signing in to GitHub.</p>
-        </div>
-        <ol>
-          <li>
-            <h3>Download and unzip</h3>
-            <p>
-              Find <code>groklocal-mac-arm64.zip</code> under Assets on the release page. Unzip the file,
-              drag groklocal to Applications and open it.
-            </p>
-            <p>
-              This build is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks it, follow the
-              <a href="https://github.com/yxl-lab/groklocal/blob/main/README.en.md#from-source"
-                >source build guide</a
-              >.
-            </p>
-          </li>
-          <li>
-            <h3>Choose a model</h3>
-            <p>
-              Click EN in the sidebar to switch to English. Choose “Set up model”, then “Download and
-              install” for Qwen3-0.6B and llama.cpp, about 660 MB combined. If you already run Ollama or LM
-              Studio locally, you can select a model from there.
-            </p>
-            <p>
-              For a cloud model, <a href="#byok">add your API key</a> in the app and select the provider in
-              the message box.
-            </p>
-          </li>
-          <li>
-            <h3>Start your first chat</h3>
-            <p>
-              Choose Nova, paste your to-do list and press Enter. Confirm before sending to a cloud model.
-              The first local model load can take several seconds. Press <kbd>⌘</kbd> <kbd>K</kbd> to find a
-              previous chat.
-            </p>
-          </li>
-        </ol>
-      </section>
       <section id="faq" class="wrap section split">
         <h2>Common questions</h2>
         <div>
           <details>
+            <summary>Can I add more than the four built-in assistants?</summary>
+            <p>
+              Yes. Click + beside “My bots”, enter a unique name and save. This version has no fixed cap on
+              the total number of assistants. Each group chat supports 2–8 assistants. Type
+              <code>@name</code> to pick who replies. If no name matches, everyone replies in order.
+            </p>
+          </details>
+          <details id="cost">
             <summary>Will I be charged for chats or connection tests?</summary>
             <p>
               Charges depend on the provider, model and usage. In group chats, each responding assistant
@@ -281,9 +371,9 @@
           <details>
             <summary>Does the app remember my key after I quit?</summary>
             <p>
-              On desktop, you can choose to remember the key with system encryption. Otherwise, the local
-              service holds the key only while it runs. Keys in the localhost browser version are always
-              temporary. Closing a browser tab leaves the local service running. Removing a key from
+              On supported desktops, you can opt in to saving your key with system encryption. Otherwise,
+              the local service holds the key only while it runs. Keys in the localhost browser version are
+              always temporary. Closing a browser tab leaves the local service running. Removing a key from
               groklocal leaves it active with the provider until you revoke it there.
             </p>
           </details>
@@ -293,8 +383,9 @@
               Before each send, choose separately whether to include recent chat history with past
               attachments, assistant memory, or filenames and excerpts from a connected folder. All three
               are off by default. The provider still receives your current message and attachments, role
-              instructions, active skill and this round of group messages. The provider’s data policy
-              applies. For sensitive material, cancel and switch to a local model.
+              instructions, active skill and this round of group messages. OpenRouter forwards requests to
+              the selected model’s inference provider. The provider’s data policy applies. For sensitive
+              material, cancel and switch to a local model.
             </p>
           </details>
           <details>
@@ -316,25 +407,33 @@
             </p>
           </details>
           <details>
-            <summary>Do routines run while my Mac sleeps?</summary>
+            <summary>When do scheduled routines run?</summary>
             <p>
-              Closing the window keeps routines active while your Mac is awake and the app is running. They
-              pause during sleep or after you quit the app. Each missed routine runs once when you return.
+              Schedule a routine once, daily, on weekdays or weekly in local time. Results appear in chat.
+              Keep a local model available and your Mac awake. Routines keep running when you close the
+              window. They pause during sleep or after you quit the app. Each missed routine runs once when
+              you return.
             </p>
           </details>
           <details>
             <summary>Can I use a larger model?</summary>
             <p>
-              Yes. Run Ollama or LM Studio on your computer, load a model that fits its memory and refresh
-              the model list in Settings. Third-party services can forward requests. Disable cloud
-              forwarding and LM Link before using private files.
+              Yes. The built-in model is small. For longer documents or complex code, start the local server
+              in Ollama or LM Studio, load a model that fits your computer’s memory and refresh the model
+              list in Settings. Third-party services can forward requests. Disable cloud forwarding and LM
+              Link before using private files.
             </p>
           </details>
           <details>
             <summary>What about Intel Macs, Windows and Linux?</summary>
             <p>
-              This prerelease package is for Macs with Apple silicon. You can try building from source on
-              other platforms, but they haven’t been tested on hardware. Local inference on Windows and
+              The installer is for Macs with Apple silicon. You can try
+              <a
+                class="inline"
+                href="https://github.com/yxl-lab/groklocal/blob/main/README.en.md#from-source"
+                >building from source</a
+              >
+              on other platforms, but we haven’t tested them on hardware. Local inference on Windows and
               Linux requires a separate model service.
             </p>
           </details>
@@ -342,7 +441,9 @@
       </section>
     </main>
     <footer class="wrap">
-      <a class="brand" href="#home"><img src="assets/logo.svg" width="25" height="25" alt="" />groklocal</a>
+      <a class="brand" translate="no" href="#home"
+        ><img src="assets/logo.svg" width="25" height="25" alt="" />groklocal</a
+      >
       <p>An independent desktop app with no affiliation to xAI.</p>
       <a class="external" href="https://github.com/yxl-lab/groklocal"
         >Source on GitHub<img alt="" src="assets/link.svg"
