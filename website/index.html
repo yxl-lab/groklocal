@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>groklocal · 在 Mac 上定制你的 AI 助手</title>
+    <title>groklocal · 在 Mac 上创建自己的本地 AI 助手</title>
     <meta
       name="description"
-      content="开源桌面应用 groklocal 让你按需创建 AI 助手，单独对话或组建群聊，整理文档、撰写周报、安排定时任务。装好本地模型后可离线使用，也能自带 API 密钥连接云端。"
+      content="中英文双语桌面应用。创建自己的 AI 助手，单聊或群聊，为每位助手设置独立记忆。支持文件审批、定时任务，用本地模型离线工作，也可用自己的 API 密钥连接云端。"
     />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content="groklocal · 在 Mac 上定制你的 AI 助手" />
+    <meta property="og:title" content="groklocal · 在 Mac 上创建自己的本地 AI 助手" />
     <meta
       property="og:description"
-      content="开源桌面应用 groklocal 让你按需创建 AI 助手，单独对话或组建群聊，整理文档、撰写周报、安排定时任务。装好本地模型后可离线使用，也能自带 API 密钥连接云端。"
+      content="中英文双语桌面应用。创建自己的 AI 助手，单聊或群聊，为每位助手设置独立记忆。支持文件审批、定时任务，用本地模型离线工作，也可用自己的 API 密钥连接云端。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
     <meta
       property="og:image"
-      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/desktop-zh.png"
+      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/group-zh.png"
     />
     <meta property="og:image:alt" content="助手在群聊中一起整理周报" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
@@ -35,11 +35,11 @@
           ><img src="assets/logo.svg" alt="" width="29" height="29" />groklocal</a
         >
         <nav aria-label="网站导航" id="menu">
-          <a href="#assistants">自定义助手</a>
+          <a href="#assistants">助手与群聊</a>
+          <a href="#approval">文件与任务</a>
+          <a href="#models">模型选择</a>
           <a href="#examples">用法示例</a>
           <a href="#install">安装指南</a>
-          <a href="#privacy">本地与隐私</a>
-          <a href="#byok">API 密钥</a>
           <a href="#faq">常见问题</a>
         </nav>
         <div class="actions">
@@ -72,12 +72,21 @@
     <main id="main">
       <section class="hero">
         <div class="wrap">
-          <h1>在 Mac 上<span>定制你的 AI 助手</span></h1>
+          <div class="eyebrow">
+            <img src="assets/language.svg" width="18" height="18" alt="" />中英文双语 <span>·</span> 本地 AI
+            桌面应用
+          </div>
+          <h1>在 Mac 上<span>创建自己的 AI 助手</span></h1>
           <p>
-            让写作助手把会议记录整理成周报，再请审稿助手在同一个群聊里检查遗漏。<br />groklocal
-            默认在本机运行。下载模型后可离线使用，也能<a class="inline" href="#byok">自带 API 密钥</a
-            >连接云端。
+            <span>用<a class="inline" href="#local">本地模型离线工作</a>，</span
+            ><span>也能用<a class="inline" href="#byok">自己的 API 密钥连接云端</a>。</span>
           </p>
+          <div class="highlights">
+            <a href="#groups"><img src="assets/group.svg" alt="" width="20" height="20" />多助手群聊</a
+            ><a href="#assistants"><img src="assets/memory.svg" alt="" width="20" height="20" />独立记忆</a
+            ><a href="#approval"><img src="assets/approve.svg" alt="" width="20" height="20" />文件审批</a
+            ><a href="#routines"><img src="assets/routine.svg" alt="" width="20" height="20" />定时任务</a>
+          </div>
           <div class="cta">
             <a
               class="button"
@@ -92,56 +101,230 @@
             <a href="https://github.com/yxl-lab/groklocal/blob/main/LICENSE">MIT 开源</a>
           </p>
           <a
-            class="screen"
-            href="assets/desktop-zh.png"
-            aria-label="放大查看项目周报群聊，侧栏里有预置助手和自建的审稿助手、翻译助手，输入框中已附上会议纪要"
+            class="screen desktop"
+            href="assets/group-zh.png"
+            aria-label="放大查看 · 群聊示例。Pixel 根据会议纪要起草周报，审稿助手提醒还有一项安装测试无人认领。"
           >
             <img
-              src="assets/desktop-zh.png"
+              src="assets/group-zh.png"
               width="1120"
               height="680"
               fetchpriority="high"
-              alt="项目周报群聊，侧栏里有预置助手和自建的审稿助手、翻译助手，输入框中已附上会议纪要"
+              alt="群聊示例。Pixel 根据会议纪要起草周报，审稿助手提醒还有一项安装测试无人认领。"
             />
             <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
           </a>
+          <p class="caption">群聊示例 · Pixel 写周报，审稿助手查漏补缺。</p>
         </div>
       </section>
       <section class="wrap section feature" id="assistants">
         <div class="feature-copy">
-          <h2>按工作需要添加助手</h2>
+          <h2>为助手设置角色和记忆</h2>
           <p class="lead">
-            你可以直接使用预置助手，也可以随时创建新助手。每位助手都能有自己的角色、指令和长期记忆。
+            你可以随时创建新助手。为每位助手写下不同的工作要求，把想在多次对话中沿用的偏好放进它的长期记忆。
           </p>
           <h3>创建一位审稿助手</h3>
           <p>
-            点侧栏「我的助手」旁的
-            ＋，取一个新名字。在「角色和指令」里写下“先给出修改稿，再解释关键改动”，把读者和语气偏好填进「长期记忆」，然后点「保存」。
+            点「我的助手」旁的
+            ＋，取名“审稿助手”。在「角色和指令」里写“先给出修改稿，再解释关键改动”，在「长期记忆」里写“读者是新用户，尽量用短句”。点「保存」就能单独和它对话。
           </p>
-          <h3>单独聊，或让几位助手接力</h3>
-          <p>
-            点名字就能单独对话。要一起写周报，先在侧栏选 Pixel，再点「我的助手」旁的双人图标。保留已选的
-            Pixel，勾选审稿助手，点「创建群聊」。每个群聊可选 2–8 位助手，按选择顺序回复。
-          </p>
-          <h3>把常用指令留到下次</h3>
-          <p>
-            在发出的消息下点「另存为技能」，下次从「技能库」调用。也可以选「设为定时任务」，让一位助手每周五用本地模型整理进展。任务会复制指令，不会带上原消息的附件。
-          </p>
+          <h3>中英文界面随时切换</h3>
+          <p>点左下角的「EN」切换到英文，点「中文」切回来。助手和对话记录会保留。</p>
         </div>
         <a
           class="screen settings"
           href="assets/create-zh.png"
-          aria-label="放大查看创建助手窗口中的名称、角色和指令、长期记忆示例"
+          aria-label="放大查看 · 创建审稿助手，分别填写角色和指令、长期记忆。"
         >
           <img
             src="assets/create-zh.png"
             width="480"
             height="479"
-            alt="创建助手窗口中的名称、角色和指令、长期记忆示例"
+            alt="创建审稿助手，分别填写角色和指令、长期记忆。"
           />
+
           <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
         </a>
+      </section>
+      <section class="wrap section feature group-story" id="groups">
+        <div class="feature-copy">
+          <h2>在群聊中给助手分工</h2>
+          <p class="lead">
+            把会议记录发到群里，让 Pixel 起草周报，再让审稿助手逐项核对。每个群聊支持 2–8
+            位助手，后面的助手能参考前面的回答。
+          </p>
+          <p>
+            先在侧栏选 Pixel，点「我的助手」旁的双人图标，保留已选的
+            Pixel，勾选审稿助手，再点「创建群聊」。点输入框旁的 ＋ 添加文本附件。
+          </p>
+          <p>
+            默认按选择顺序回复。只想问其中一位时，输入
+            <code>@审稿助手</code>。如果名字没有匹配到成员，所有成员都会回复。
+          </p>
+        </div>
+        <a
+          class="screen desktop"
+          href="assets/desktop-zh.png"
+          aria-label="放大查看 · 在项目周报群聊里添加会议纪要，让 Pixel 和审稿助手一起处理。"
+        >
+          <img
+            src="assets/desktop-zh.png"
+            width="1120"
+            height="680"
+            alt="在项目周报群聊里添加会议纪要，让 Pixel 和审稿助手一起处理。"
+          />
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+        </a>
+      </section>
+      <div class="workflows">
+        <div class="wrap section">
+          <section class="feature" id="approval">
+            <div class="feature-copy">
+              <h2>文件写入前，由你审批</h2>
+              <p class="lead">
+                让 Nova
+                把会议记录整理成待办清单，在回复下点「保存为文件」。核对负责人和截止日期，再选「批准保存」或「拒绝」。
+              </p>
+              <p>
+                批准后，Markdown 文件会出现在右上角的「本机文件」里。拒绝后不会写入文件，对话记录仍然保留。
+              </p>
+            </div>
+            <a
+              class="screen"
+              href="assets/approval-zh.png"
+              aria-label="放大查看 · Nova 列出上线前的待办事项，等待你批准保存或拒绝写入 Markdown 文件。"
+            >
+              <img
+                src="assets/approval-zh.png"
+                width="605"
+                height="368"
+                alt="Nova 列出上线前的待办事项，等待你批准保存或拒绝写入 Markdown 文件。"
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+          <section class="feature" id="routines">
+            <div class="feature-copy">
+              <h2>让助手每周五整理周报</h2>
+              <p class="lead">
+                点 Sage 旁的「…」，给它关联一个只存放会议记录的只读文件夹。在「定时任务」里新建任务，选
+                Sage，设为每周五下午四点运行。结果会保存在对话里。
+              </p>
+              <h3>复用一条好用的指令</h3>
+              <p>
+                在已发消息下点「另存为技能」，以后从「技能库」调用。也可以点「设为定时任务」。任务会复制指令，原消息的附件不会随任务重复发送。
+              </p>
+              <p>
+                定时任务只用本地模型。请保持 Mac
+                唤醒和应用运行，休眠或退出后错过的任务会在恢复时各补跑一次。
+              </p>
+            </div>
+            <a
+              class="screen settings"
+              href="assets/routine-zh.png"
+              aria-label="放大查看 · 指定 Sage 每周五下午四点根据会议纪要整理项目周报。"
+            >
+              <img
+                src="assets/routine-zh.png"
+                width="480"
+                height="540"
+                alt="指定 Sage 每周五下午四点根据会议纪要整理项目周报。"
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+        </div>
+      </div>
+      <section class="wrap section" id="models">
+        <h2>用本地模型离线工作，也能连接云端</h2>
+        <div class="model-pair">
+          <section id="local" class="feature-copy">
+            <h3>在本机运行，断网可用</h3>
+            <p>
+              默认使用本地模型。首次联网下载 Qwen3-0.6B 和 llama.cpp 后，就能离线对话，无需注册或填写 API
+              密钥。也可以选择已在 Ollama 或 LM Studio 中加载的本地模型。
+            </p>
+            <a
+              class="screen settings"
+              href="assets/local-zh.png"
+              aria-label="放大查看 · 本地模型设置。Qwen3-0.6B 已在本机可用，也可连接 Ollama 和 LM Studio。"
+            >
+              <img
+                src="assets/local-zh.png"
+                width="480"
+                height="394"
+                alt="本地模型设置。Qwen3-0.6B 已在本机可用，也可连接 Ollama 和 LM Studio。"
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+          <section id="byok" class="feature-copy">
+            <h3>自带 API 密钥连接云端</h3>
+            <p>
+              先选助手或群聊。在「设置」→「API 密钥
+              (BYOK)」选服务商和模型，粘贴密钥并保存，再点「在此对话使用」。仅保存不会切换模型。模型调用和测试连接都可能计费。<a
+                href="#cost"
+                class="inline"
+                >查看费用说明</a
+              >
+            </p>
+            <a
+              class="screen settings"
+              href="assets/byok-zh.png"
+              aria-label="放大查看 · API 密钥设置。选择服务商、填写模型 ID 和密钥，按需启用系统加密保存。"
+            >
+              <img
+                src="assets/byok-zh.png"
+                width="480"
+                height="449"
+                alt="API 密钥设置。选择服务商、填写模型 ID 和密钥，按需启用系统加密保存。"
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+        </div>
+        <p class="providers">
+          <strong>支持 11 家服务商</strong>
+          OpenAI、Anthropic Claude、Google Gemini、xAI Grok、DeepSeek、Qwen（中国大陆或新加坡）、Moonshot
+          Kimi、智谱 GLM、Mistral、OpenRouter 和 Groq。
+        </p>
+      </section>
+      <section id="privacy">
+        <div class="wrap section feature">
+          <div class="feature-copy">
+            <h2>发送前核对外发内容</h2>
+            <p class="lead">
+              使用云端模型时，先核对服务商、模型和本轮附件。群聊会列出回复者和最多调用次数。确认后才会发送。
+            </p>
+            <p>
+              本次消息、附件、助手指令、所选技能和群聊本轮已有回复会随请求发送。近期对话与历史附件、助手记忆、文件夹资料默认不发送，你可以按需逐项勾选。
+            </p>
+            <h3>你的电脑就是服务器</h3>
+            <p>
+              本机服务只接受这台电脑的连接。对话和附件文本以明文保存在本机。切换助手、新建或切换对话、重启应用都会回到本地模式。自动选模和定时任务只使用本地模型。
+            </p>
+          </div>
+          <a
+            class="screen settings"
+            href="assets/consent-zh.png"
+            aria-label="放大查看 · 发送前核对服务商、两位回复者和本轮附件，助手记忆默认未勾选。"
+          >
+            <img
+              src="assets/consent-zh.png"
+              width="480"
+              height="401"
+              alt="发送前核对服务商、两位回复者和本轮附件，助手记忆默认未勾选。"
+            />
+
+            <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+          </a>
+        </div>
       </section>
       <section id="examples" class="wrap section">
         <h2>试试预置助手</h2>
@@ -253,73 +436,6 @@
             </p>
           </li>
         </ol>
-      </section>
-      <section id="privacy">
-        <div class="wrap section">
-          <h2>你的电脑就是服务器</h2>
-          <p class="lead">
-            groklocal
-            在你的电脑上运行本地服务，保存对话、助手设置和定时任务。只有这台电脑能直接连接这个服务。
-          </p>
-          <div class="principles">
-            <div>
-              <img src="assets/cpu.svg" alt="" width="26" height="26" />
-              <h3>断网也能对话</h3>
-              <p>
-                装好内置模型和引擎后，无需联网、注册账号或填写 API 密钥。自动选模和定时任务只使用本地模型。
-              </p>
-            </div>
-            <div>
-              <img src="assets/folder.svg" alt="" width="26" height="26" />
-              <h3>选择助手能读的资料</h3>
-              <p>
-                用输入框旁的 ＋
-                添加文本文件。需要反复查阅时，在已保存的助手旁点「…」，选择专用的只读资料文件夹，随时可以断开。
-              </p>
-            </div>
-            <div>
-              <img src="assets/check.svg" alt="" width="26" height="26" />
-              <h3>审阅后再保存文件</h3>
-              <p>
-                将回复保存为 Markdown
-                前，先检查内容并批准。对话和附件文本会另行以明文保存在本机，拒绝保存文件也会保留对话。
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="byok" class="wrap section feature">
-        <div class="feature-copy">
-          <h2>想用云端模型？</h2>
-          <p class="lead">
-            给当前对话选择服务商，用自己的 API
-            密钥连接。切换助手、新建或切换对话、重启应用，都会回到本地模式。
-          </p>
-          <h3>在应用里设置密钥</h3>
-          <p>
-            打开「设置模型」或「设置」→「API 密钥 (BYOK)」。选服务商和模型
-            ID，粘贴密钥，点「保存」，再点「在此对话使用」。仅保存密钥不会切换模型。
-          </p>
-          <h3>每次发送前确认</h3>
-          <p>
-            核对接收方和资料范围。确认后，服务商会收到本次消息、附件、助手指令、所选技能，以及群聊本轮已有的回复。近期对话、长期记忆和文件夹资料需要单独勾选，默认不发送。
-          </p>
-          <p>对话和测试连接都可能计费。<a class="inline" href="#cost">查看费用说明</a></p>
-          <h3>支持的服务商</h3>
-          <p class="providers">
-            OpenAI、Anthropic Claude、Google Gemini、xAI Grok、DeepSeek、Qwen（中国大陆或新加坡）、Moonshot
-            Kimi、智谱 GLM、Mistral、OpenRouter 和 Groq。
-          </p>
-        </div>
-        <a class="screen settings" href="assets/byok-zh.png" aria-label="放大查看 API 密钥设置">
-          <img
-            src="assets/byok-zh.png"
-            width="480"
-            height="449"
-            alt="应用内的 API 密钥设置，包括服务商、模型 ID 和记住密钥选项"
-          />
-          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
-        </a>
       </section>
       <section id="faq" class="wrap section split">
         <h2>常见问题</h2>

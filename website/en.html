@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>groklocal · Create AI assistants on your Mac</title>
+    <title>groklocal · Create local AI assistants on your Mac</title>
     <meta
       name="description"
-      content="Create custom AI assistants, chat with them in groups and schedule reports on your Mac. Work offline with a local model or use your own API key for cloud models."
+      content="Create AI assistants on your Mac in English or Chinese. Start group chats, set memories, approve files and schedule routines. Work offline or bring your own API key."
     />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content="groklocal · Create AI assistants on your Mac" />
+    <meta property="og:title" content="groklocal · Create local AI assistants on your Mac" />
     <meta
       property="og:description"
-      content="Create custom AI assistants, chat with them in groups and schedule reports on your Mac. Work offline with a local model or use your own API key for cloud models."
+      content="Create AI assistants on your Mac in English or Chinese. Start group chats, set memories, approve files and schedule routines. Work offline or bring your own API key."
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta
       property="og:image"
-      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/desktop-en.png"
+      content="https://raw.githubusercontent.com/yxl-lab/groklocal/main/website/assets/group-en.png"
     />
     <meta property="og:image:alt" content="A group chat for preparing a weekly update" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
@@ -36,10 +36,10 @@
         >
         <nav aria-label="Main" id="menu">
           <a href="#assistants">Assistants</a>
+          <a href="#approval">Files & routines</a>
+          <a href="#models">Models</a>
           <a href="#examples">Examples</a>
-          <a href="#install">Get started</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#byok">API keys</a>
+          <a href="#install">Setup</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="actions">
@@ -72,12 +72,25 @@
     <main id="main">
       <section class="hero">
         <div class="wrap">
-          <h1>Create AI assistants <span>on your Mac</span></h1>
+          <div class="eyebrow">
+            <img src="assets/language.svg" width="18" height="18" alt="" />English &amp; Chinese
+            <span>·</span> Local AI for Mac
+          </div>
+          <h1>Create your own <span>AI assistants</span></h1>
           <p>
-            Let one assistant draft a weekly update and another review it in the same chat. <br />Work
-            offline with a local model or connect to the cloud with
-            <a class="inline" href="#byok">your own API key</a>.
+            Work <a class="inline" href="#local">offline with a local model</a> or
+            <a class="inline" href="#byok">use your own API key</a> for cloud AI.
           </p>
+          <div class="highlights">
+            <a href="#groups"><img src="assets/group.svg" alt="" width="20" height="20" />Group chats</a
+            ><a href="#assistants"
+              ><img src="assets/memory.svg" alt="" width="20" height="20" />Per-assistant memory</a
+            ><a href="#approval"
+              ><img src="assets/approve.svg" alt="" width="20" height="20" />File approvals</a
+            ><a href="#routines"
+              ><img src="assets/routine.svg" alt="" width="20" height="20" />Scheduled routines</a
+            >
+          </div>
           <div class="cta">
             <a
               class="button"
@@ -92,60 +105,242 @@
             <a href="https://github.com/yxl-lab/groklocal/blob/main/LICENSE">MIT license</a>
           </p>
           <a
-            class="screen"
-            href="assets/desktop-en.png"
-            aria-label="Enlarge preview of a weekly update with meeting notes attached and two custom assistants, Editor and Translator, in the sidebar"
+            class="screen desktop"
+            href="assets/group-en.png"
+            aria-label="Enlarge · Example group chat. Pixel drafts a weekly update and Editor flags an installation test that still needs an owner."
           >
             <img
-              src="assets/desktop-en.png"
+              src="assets/group-en.png"
               width="1120"
               height="680"
               fetchpriority="high"
-              alt="a weekly update with meeting notes attached and two custom assistants, Editor and Translator, in the sidebar"
+              alt="Example group chat. Pixel drafts a weekly update and Editor flags an installation test that still needs an owner."
             />
             <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
           </a>
+          <p class="caption">
+            Example group chat · Pixel drafts a weekly update and Editor checks for missing tasks.
+          </p>
         </div>
       </section>
       <section class="wrap section feature" id="assistants">
         <div class="feature-copy">
-          <h2>Give each assistant a role</h2>
+          <h2>Give each assistant a role and a memory</h2>
           <p class="lead">
-            Use a built-in assistant or create your own. Each can have its own instructions and memory.
+            Create assistants for different kinds of work. Give each one instructions for the job and save
+            preferences you want it to use across chats.
           </p>
           <h3>Create an editor</h3>
           <p>
-            Click + next to “My bots” and give your assistant a unique name. Under “Role and instructions”,
-            try “Show the revised text first, then explain the changes.” Add your audience and style
-            preferences to “Memory” and click “Save”.
+            Click + next to “My bots” and name your assistant “Editor”. Under “Role and instructions”, try
+            “Show the revised text first, then explain the changes.” In “Memory”, add “My readers are new to
+            the product. Keep sentences short.” Click “Save” to start a one-on-one chat.
           </p>
-          <h3>Chat one-on-one or in a group</h3>
+          <h3>Switch between English and Chinese</h3>
           <p>
-            Click a name to chat one-on-one. For a group, select Pixel in the sidebar, then click the group
-            icon next to “My bots”. Leave Pixel selected, add your editor and click “Start chat”. Groups of
-            2–8 assistants reply in the order you select them.
-          </p>
-          <h3>Reuse a prompt or schedule it</h3>
-          <p>
-            Choose “Save as skill” under a message to reuse it in other chats. Choose “Schedule prompt” for
-            a Friday update from a local model. Routines copy the prompt. For recurring reports, connect a
-            folder of notes since attachments do not carry over.
+            Click “EN” at the bottom left to switch to English or “中文” to switch back. Your assistants and
+            chats stay in place.
           </p>
         </div>
         <a
           class="screen settings"
           href="assets/create-en.png"
-          aria-label="Enlarge preview of the Create a bot window with a sample name, instructions and memory"
+          aria-label="Enlarge · Creating an editor with instructions and a memory of the intended audience."
         >
           <img
             src="assets/create-en.png"
             width="480"
             height="479"
-            alt="the Create a bot window with a sample name, instructions and memory"
+            alt="Creating an editor with instructions and a memory of the intended audience."
           />
+
           <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
         </a>
+      </section>
+      <section class="wrap section feature group-story" id="groups">
+        <div class="feature-copy">
+          <h2>Bring assistants into one group chat</h2>
+          <p class="lead">
+            Share your meeting notes once. Let Pixel write a weekly update, then have Editor check it.
+            Groups include 2–8 assistants who can build on earlier answers.
+          </p>
+          <p>
+            Select Pixel in the sidebar and click the group icon next to “My bots”. Leave Pixel selected,
+            add Editor and click “Start chat”. Click + by the message box to attach a text file.
+          </p>
+          <p>
+            Assistants reply in the order you select them. Type <code>@Editor</code> to ask just your
+            editor. If no name matches, everyone replies.
+          </p>
+        </div>
+        <a
+          class="screen desktop"
+          href="assets/desktop-en.png"
+          aria-label="Enlarge · Attaching meeting notes in a group chat with Pixel and a custom editor."
+        >
+          <img
+            src="assets/desktop-en.png"
+            width="1120"
+            height="680"
+            alt="Attaching meeting notes in a group chat with Pixel and a custom editor."
+          />
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+        </a>
+      </section>
+      <div class="workflows">
+        <div class="wrap section">
+          <section class="feature" id="approval">
+            <div class="feature-copy">
+              <h2>Review a file before it’s saved</h2>
+              <p class="lead">
+                Ask Nova to turn meeting notes into a checklist. Click “Save as file” under the reply, check
+                the owners and deadlines, then choose “Approve save” or “Decline”.
+              </p>
+              <p>
+                Find the approved Markdown file in “Local files” at the top right. Declining leaves the
+                conversation intact without writing the file.
+              </p>
+            </div>
+            <a
+              class="screen"
+              href="assets/approval-en.png"
+              aria-label="Enlarge · Nova’s launch checklist with options to approve or decline saving a Markdown file."
+            >
+              <img
+                src="assets/approval-en.png"
+                width="605"
+                height="368"
+                alt="Nova’s launch checklist with options to approve or decline saving a Markdown file."
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+          <section class="feature" id="routines">
+            <div class="feature-copy">
+              <h2>Schedule a Friday update</h2>
+              <p class="lead">
+                Click “…” next to Sage and connect a read-only folder of meeting notes. Open “Routines”,
+                create a task for Sage and set it to repeat every Friday at 4 PM. The update appears in your
+                chats.
+              </p>
+              <h3>Reuse a good prompt</h3>
+              <p>
+                Click “Save as skill” under a message to use it again from “Skills”. Or choose “Schedule
+                prompt”. Routines copy the prompt. Attachments from that message do not carry over.
+              </p>
+              <p>
+                Routines use local models only. Keep your Mac awake and the app running. Each routine missed
+                during sleep or after quitting runs once when you return.
+              </p>
+            </div>
+            <a
+              class="screen settings"
+              href="assets/routine-en.png"
+              aria-label="Enlarge · A weekly routine for Sage to summarize meeting notes every Friday at 4 PM."
+            >
+              <img
+                src="assets/routine-en.png"
+                width="480"
+                height="541"
+                alt="A weekly routine for Sage to summarize meeting notes every Friday at 4 PM."
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+        </div>
+      </div>
+      <section class="wrap section" id="models">
+        <h2>Choose a local or cloud model</h2>
+        <div class="model-pair">
+          <section id="local" class="feature-copy">
+            <h3>Work offline on your Mac</h3>
+            <p>
+              Local is the default. Download Qwen3-0.6B and llama.cpp once to chat offline without an
+              account or API key. You can also select a local model running in Ollama or LM Studio.
+            </p>
+            <a
+              class="screen settings"
+              href="assets/local-en.png"
+              aria-label="Enlarge · Local model settings with Qwen3-0.6B ready and instructions for Ollama and LM Studio."
+            >
+              <img
+                src="assets/local-en.png"
+                width="480"
+                height="413"
+                alt="Local model settings with Qwen3-0.6B ready and instructions for Ollama and LM Studio."
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+          <section id="byok" class="feature-copy">
+            <h3>Bring your own API key</h3>
+            <p>
+              Pick a chat, then open “Settings” → “API keys (BYOK)”. Choose a provider and model, paste your
+              key, click “Save”, then “Use in this chat”. Providers may charge for chats and connection
+              tests. <a href="#cost" class="inline">How billing works</a>
+            </p>
+            <a
+              class="screen settings"
+              href="assets/byok-en.png"
+              aria-label="Enlarge · API key settings with the provider, model ID and optional encrypted key storage."
+            >
+              <img
+                src="assets/byok-en.png"
+                width="480"
+                height="487"
+                alt="API key settings with the provider, model ID and optional encrypted key storage."
+              />
+
+              <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+            </a>
+          </section>
+        </div>
+        <p class="providers">
+          <strong>11 supported providers</strong>
+          OpenAI, Anthropic Claude, Google Gemini, xAI Grok, DeepSeek, Qwen (mainland China or Singapore),
+          Moonshot Kimi, Zhipu GLM, Mistral, OpenRouter and Groq.
+        </p>
+      </section>
+      <section id="privacy">
+        <div class="wrap section feature">
+          <div class="feature-copy">
+            <h2>Check what leaves your Mac</h2>
+            <p class="lead">
+              Before each cloud request, review the provider, model and attachments. For group chats, check
+              who will reply and the maximum number of calls. Confirm to send the request.
+            </p>
+            <p>
+              The request includes your message, current attachments, assistant instructions, any selected
+              skill and earlier group replies from this round. Recent history and past attachments, memory
+              and folder excerpts are separate options, off by default.
+            </p>
+            <h3>Your computer is the server</h3>
+            <p>
+              Only this computer can connect directly to the local service. Chats and attachment text are
+              stored locally in plain text. Switching assistants or chats, starting a chat or restarting the
+              app returns to local mode. Automatic selection and routines use local models only.
+            </p>
+          </div>
+          <a
+            class="screen settings"
+            href="assets/consent-en.png"
+            aria-label="Enlarge · Reviewing the provider, two responding assistants and the attachment before sending. Memory is unchecked."
+          >
+            <img
+              src="assets/consent-en.png"
+              width="480"
+              height="441"
+              alt="Reviewing the provider, two responding assistants and the attachment before sending. Memory is unchecked."
+            />
+
+            <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
+          </a>
+        </div>
       </section>
       <section id="examples" class="wrap section">
         <h2>Try a built-in assistant</h2>
@@ -273,80 +468,6 @@
             </p>
           </li>
         </ol>
-      </section>
-      <section id="privacy">
-        <div class="wrap section">
-          <h2>Your computer is the server</h2>
-          <p class="lead">
-            groklocal runs a local service on your computer and stores your chats, assistant settings and
-            routines there. Only this computer can connect directly to the service.
-          </p>
-          <div class="principles">
-            <div>
-              <img src="assets/cpu.svg" alt="" width="26" height="26" />
-              <h3>Chat offline</h3>
-              <p>
-                Once you install the built-in model and engine, you can chat without an internet connection,
-                account or API key. Automatic selection and routines use local models only.
-              </p>
-            </div>
-            <div>
-              <img src="assets/folder.svg" alt="" width="26" height="26" />
-              <h3>Choose the source material</h3>
-              <p>
-                Use + by the message box to attach text files. To reuse a set of notes, click “…” next to a
-                saved assistant and connect a dedicated read-only folder. Disconnect it at any time.
-              </p>
-            </div>
-            <div>
-              <img src="assets/check.svg" alt="" width="26" height="26" />
-              <h3>Review files before saving</h3>
-              <p>
-                Review and approve a reply before saving it as Markdown. Chats and attachment text are
-                stored separately on your computer in plain text, even if you decline the file.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="byok" class="wrap section feature">
-        <div class="feature-copy">
-          <h2>Prefer a cloud model?</h2>
-          <p class="lead">
-            Connect a provider to the current chat with your own API key. Switching assistants, starting or
-            switching chats, or restarting the app returns you to local mode.
-          </p>
-          <h3>Set up a key in the app</h3>
-          <p>
-            Open “Set up model” or “Settings” and select “API keys (BYOK)”. Choose a provider and model ID,
-            paste your key, click “Save”, then “Use in this chat”. Saving a key alone leaves the current
-            model unchanged.
-          </p>
-          <h3>Review each request</h3>
-          <p>
-            Check the recipient before you send. Once you confirm, the provider receives your message,
-            attachments, assistant instructions, selected skill and earlier group replies from this round.
-            Recent history, memory and folder material each require a separate opt-in.
-          </p>
-          <p>
-            Providers may charge for chats and connection tests.
-            <a class="inline" href="#cost">How billing works</a>
-          </p>
-          <h3>Supported providers</h3>
-          <p class="providers">
-            OpenAI, Anthropic Claude, Google Gemini, xAI Grok, DeepSeek, Qwen (mainland China or Singapore),
-            Moonshot Kimi, Zhipu GLM, Mistral, OpenRouter and Groq.
-          </p>
-        </div>
-        <a class="screen settings" href="assets/byok-en.png" aria-label="Enlarge API key settings">
-          <img
-            src="assets/byok-en.png"
-            width="480"
-            height="487"
-            alt="API key settings in the app with provider, model ID and the option to remember a key"
-          />
-          <div class="zoom" aria-hidden="true"><img src="assets/zoom.svg" alt="" /></div>
-        </a>
       </section>
       <section id="faq" class="wrap section split">
         <h2>Common questions</h2>

@@ -1,19 +1,11 @@
 // The bilingual pages, installation steps, prompts, FAQ and links also work without JavaScript.
 const language = document.querySelector('.language')
 const currentTab = new URL(location.href).searchParams.get('assistant')
-const sections = [
-  '#home',
-  '#main',
-  '#assistants',
-  '#examples',
-  '#privacy',
-  '#byok',
-  '#install',
-  '#faq',
-  '#cost'
-]
+const sections = new Set(
+  [...document.querySelectorAll('main[id], section[id], details[id], body[id]')].map((el) => '#' + el.id)
+)
 function preserveSection() {
-  language.hash = sections.includes(location.hash) ? location.hash : ''
+  language.hash = sections.has(location.hash) ? location.hash : ''
   if (location.hash === '#cost') document.querySelector('#cost').open = true
 }
 preserveSection()

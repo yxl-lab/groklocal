@@ -12,6 +12,8 @@ const root = process.env.GROKLOCAL_WEBSITE_DIR
 const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'))
 const downloadBase = 'https://github.com/yxl-lab/groklocal/releases/download/v' + version + '/'
 const appZip = downloadBase + 'groklocal-mac-arm64.zip'
+const tour = ['group', 'create', 'desktop', 'approval', 'routine', 'local', 'byok', 'consent']
+const highlights = ['groups', 'assistants', 'approval', 'routines']
 const providers = [
   'OpenAI',
   'Anthropic',
@@ -105,7 +107,16 @@ try {
       assert.match(line, zh ? /定制|创建/ : /creat|custom/i)
     }
     assert.match(await page.locator('#assistants').innerText(), zh ? /我的助手/ : /My bots/)
-    assert.match(await page.locator('#assistants').innerText(), /2–8/)
+    assert.match(await page.locator('#groups').innerText(), /2–8/)
+    assert.match(await page.locator('.hero .eyebrow').innerText(), zh ? /中英文双语/ : /English & Chinese/)
+    assert.match(
+      await page.locator('.hero').innerText(),
+      zh ? /离线.*API 密钥.*云端/s : /offline.*API key.*cloud/s
+    )
+    assert.deepEqual(
+      await page.locator('.highlights a').evaluateAll((links) => links.map((link) => link.hash)),
+      highlights.map((id) => '#' + id)
+    )
     assert.match(await page.locator('#examples .lead').innerText(), zh ? /添加/ : /add more/i)
     assert.match(
       await page.locator('#faq details:first-child p').textContent(),
@@ -118,10 +129,27 @@ try {
     }
     assert.equal(await page.locator('[data-sums]').getAttribute('href'), downloadBase + 'SHA256SUMS')
     assert.equal(await page.locator('.language').getAttribute('translate'), 'no')
-    assert.equal(await page.locator('.screen > img').count(), 3)
-    for (const img of await page.locator('.screen > img').all()) {
-      assert.ok((await img.getAttribute('src')).endsWith(zh ? '-zh.png' : '-en.png'))
-    }
+    // The offline ZIP and the GitHub README should tell the same story in each language.
+    const readme = await readFile(
+      new URL(zh ? '../../README.md' : '../../README.en.md', import.meta.url),
+      'utf8'
+    )
+    assert.ok(readme.includes(appZip))
+    assert.ok(readme.includes(downloadBase + 'groklocal-website.zip'))
+    const images = await page
+      .locator('.screen > img')
+      .evaluateAll((imgs) => imgs.map((img) => [img.getAttribute('src'), img.alt]))
+    const paths = tour.map((name) => 'assets/' + name + (zh ? '-zh.png' : '-en.png'))
+    assert.deepEqual(
+      images.map(([src]) => src),
+      paths
+    )
+    const embedded = Array.from(
+      readme.matchAll(/(?:!\[[^\]]*\]\(|<img src=")website\/(assets\/[\w-]+\.png)/g),
+      (m) => m[1]
+    )
+    assert.deepEqual(embedded, paths)
+    for (const [src, alt] of images) assert.ok(alt && readme.includes(alt), src)
     const steps = await page.locator('#install li').allInnerTexts()
     assert.equal(steps.length, 3)
     assert.match(steps[0], /Nova/)
@@ -153,13 +181,15 @@ try {
       assert.equal(await page.locator('dialog').isVisible(), false)
     }
     await preview('.hero')
-    await preview('#assistants')
-    await page.locator('.hero .inline').click()
-    assert.match(page.url(), /#byok$/)
+    for (const id of [...highlights, 'local', 'byok']) {
+      await page.locator('.hero a[href="#' + id + '"]').click()
+      assert.equal(new URL(page.url()).hash, '#' + id)
+      await preview('#' + id)
+    }
     const listed = (await page.locator('.providers').innerText()).replace(/\s+/g, ' ')
     for (const provider of providers) assert.ok(listed.includes(provider), provider)
     assert.equal(await page.locator('#byok input').count(), 0)
-    await preview('#byok')
+    await preview('#privacy')
     await page.locator('.language').click()
     assert.match(page.url(), /#byok$/)
     assert.notEqual(await page.locator('html').getAttribute('lang'), initialLanguage)
@@ -192,6 +222,7 @@ try {
       await page.locator('.copy').click()
       const expected = (await page.getByRole('tabpanel').locator('blockquote').innerText()).trim()
       assert.equal(await page.evaluate(() => window.sample), expected)
+      assert.ok(readme.includes(expected), expected)
       assert.doesNotMatch(expected, /\n/)
       assert.equal(await overflow(), false)
     }
@@ -227,7 +258,8 @@ try {
     assert.equal(await staticPage.getByRole('article').count(), 4)
     assert.equal(await staticPage.locator('.hero [data-download]').getAttribute('href'), appZip)
     assert.equal(await staticPage.locator('#assistants .screen').isVisible(), true)
-    await staticPage.locator('nav a[href="#byok"]').click()
+    assert.equal(await staticPage.locator('.screen > img').count(), tour.length)
+    await staticPage.locator('.hero a[href="#byok"]').click()
     assert.match(staticPage.url(), /#byok$/)
     assert.equal(await staticPage.locator('.providers').isVisible(), true)
     await staticPage.locator('nav a[href="#install"]').click()
