@@ -1,12 +1,12 @@
 # groklocal
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Product tour](#product-tour) · [Examples](#examples) · [From source](#from-source) · [MIT license](LICENSE)
+[中文 README](README.md) · [Quick start](#quick-start) · [Product tour](#product-tour) · [Examples](#examples) · [From source](#from-source) · [MIT license](LICENSE)
 
 **Local AI for Mac in English and Chinese.** Create your own assistants with individual memories. Chat one-on-one or bring them together in a group chat. Schedule routines on your computer and approve Markdown files before saving them.
 
 **Work offline with a local model** or **use your own API key for cloud models**. Both the desktop app and the localhost browser version support bring your own key (BYOK).
 
-**[Download for Mac · Apple silicon](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip)** · [Bilingual offline website](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-website.zip) · [v0.3.0 prerelease](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS)
+**[English website](https://yxl-lab.github.io/groklocal/en.html)** · [中文官网](https://yxl-lab.github.io/groklocal/) · **[Download for Mac · Apple silicon](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip)** · [v0.3.0 prerelease](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS)
 
 ![Example group chat. Pixel drafts a weekly update and Editor flags an installation test that still needs an owner.](website/assets/group-en.png)
 
@@ -20,7 +20,7 @@
 
 This prerelease is ad hoc signed and has not been notarized by Apple. If macOS blocks it, [build from source](#from-source). When upgrading, quit the old app and CLI, back up your app data and replace the app. Your workspace, files and installed model can be reused.
 
-For the offline website, extract `groklocal-website.zip` and open `en.html` for English or `index.html` for Chinese. The [website source](website/) includes every image and script.
+You can also [download the bilingual offline website](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-website.zip). Extract the ZIP and open `en.html` for English or `index.html` for Chinese. The [website source](website/) includes every image and script.
 
 ## Product tour
 

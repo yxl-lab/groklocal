@@ -1,12 +1,12 @@
 # groklocal
 
-[English](README.en.md) · [开始使用](#开始使用) · [功能图解](#功能图解) · [用法示例](#用法示例) · [从源码运行](#从源码运行) · [MIT 许可证](LICENSE)
+[English README](README.en.md) · [开始使用](#开始使用) · [功能图解](#功能图解) · [用法示例](#用法示例) · [从源码运行](#从源码运行) · [MIT 许可证](LICENSE)
 
 **中英文双语的本地 AI 桌面应用。** 创建自己的 AI 助手，为每位助手设置独立记忆。你可以单独对话，也可以组建群聊，让几位助手一起完成任务。定时任务用本地模型执行，生成的 Markdown 文件由你审批后保存。
 
 **用本地模型离线工作**，或 **用自己的 API 密钥连接云端**。桌面端和 localhost 浏览器版都支持自带密钥（BYOK）。
 
-**[下载 Mac 版 · Apple 芯片](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip)**　[双语离线官网](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-website.zip) · [v0.3.0 预发布说明](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0) · [SHA-256 校验值](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS)
+**[中文官网](https://yxl-lab.github.io/groklocal/)** · [English website](https://yxl-lab.github.io/groklocal/en.html) · **[下载 Mac 版 · Apple 芯片](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-mac-arm64.zip)** · [v0.3.0 预发布说明](https://github.com/yxl-lab/groklocal/releases/tag/v0.3.0) · [SHA-256 校验值](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/SHA256SUMS)
 
 ![群聊示例。Pixel 根据会议纪要起草周报，审稿助手提醒还有一项安装测试无人认领。](website/assets/group-zh.png)
 
@@ -20,7 +20,7 @@
 
 此版采用本机临时签名，尚未通过 Apple 公证。若 macOS 阻止打开，可[从源码运行](#从源码运行)。升级前请完全退出旧客户端和命令行服务，备份应用数据目录后再替换。原有工作区、文件和本地模型可以继续用。
 
-要离线查看官网，请完整解压 `groklocal-website.zip`，双击 `index.html`（中文）或 `en.html`（英文）。[官网源码](website/)包含全部图片和脚本。
+也可以[下载双语离线官网](https://github.com/yxl-lab/groklocal/releases/download/v0.3.0/groklocal-website.zip)，完整解压后双击 `index.html`（中文）或 `en.html`（英文）。[官网源码](website/)包含全部图片和脚本。
 
 ## 功能图解
 
