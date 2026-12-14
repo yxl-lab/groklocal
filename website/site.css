@@ -116,7 +116,6 @@ nav,
 .actions,
 .button,
 .language,
-.jump,
 .cta,
 .copy-row,
 .copy,
@@ -144,14 +143,12 @@ nav {
 }
 nav a,
 .language,
-.jump,
 .copy,
 .external {
   padding-block: 10px;
 }
 nav a:hover,
 .language:hover,
-.jump:hover,
 .copy:hover,
 .external:hover {
   color: #000;
@@ -302,13 +299,41 @@ h3 {
 }
 .cta {
   justify-content: center;
-  gap: 27px;
+  gap: 14px;
   margin: 20px auto 0;
 }
+.cta .button {
+  width: 204px;
+  padding-inline: 12px;
+  height: 50px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.cta .button img {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.button.source {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid #c4c7cc;
+}
+.button.source:hover {
+  background: var(--mist);
+  border-color: #898e96;
+}
 .jump {
-  gap: 6px;
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
   font-weight: 500;
+  vertical-align: bottom;
+}
+.jump img {
+  width: 14px;
+  height: 14px;
 }
 .meta {
   font-size: 13px;
@@ -319,7 +344,7 @@ h3 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.meta span,
+.meta > span,
 .lead span {
   margin-inline: 0.3em;
 }
@@ -963,18 +988,22 @@ footer .brand {
   }
 
   .cta {
-    gap: 14px;
+    gap: 10px;
     margin-top: 16px;
-    flex-wrap: wrap;
   }
   .button:not(.small) {
     padding-inline: 18px;
     font-size: 14px;
     height: 46px;
   }
-  .jump {
-    font-size: 14px;
-    gap: 2px;
+  .cta .button {
+    padding-inline: 8px;
+    width: min(182px, 50% - 5px);
+    gap: 7px;
+  }
+  .cta .button img {
+    width: 18px;
+    height: 18px;
   }
   .meta {
     font-size: 12px;
@@ -1056,6 +1085,12 @@ footer .brand {
   }
 }
 @media (max-width: 450px) {
+  .meta > span {
+    margin: 0;
+  }
+  .meta a > .wide {
+    display: none;
+  }
   .actions .small {
     height: 32px;
     padding-inline: 11px;
@@ -1075,9 +1110,6 @@ footer .brand {
     width: 22px;
     height: 22px;
   }
-  .cta {
-    gap: 8px 16px;
-  }
   .hero h1 {
     max-width: 10em;
     margin-inline: auto;
@@ -1086,10 +1118,13 @@ footer .brand {
     max-width: 100%;
   }
 }
-@media (max-width: 374px) {
-  .cta .jump {
-    padding: 4px 0;
+@media (max-width: 389px) {
+  .cta .wide,
+  .jump .wide {
+    display: none;
   }
+}
+@media (max-width: 374px) {
   .hero h1:lang(zh) {
     font-size: 10vw;
   }
@@ -1109,13 +1144,9 @@ footer .brand {
     margin-inline: -9px;
   }
   .cta .button {
-    padding-inline: 12px;
-  }
-  .cta {
-    gap: 7px 10px;
-  }
-  .meta span {
-    margin: 0;
+    font-size: 13px;
+    gap: 5px;
+    padding-inline: 4px;
   }
   .eyebrow {
     font-size: 13px;

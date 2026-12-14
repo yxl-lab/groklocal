@@ -10,7 +10,8 @@ const root = process.env.GROKLOCAL_WEBSITE_DIR
   ? pathToFileURL(resolve(process.env.GROKLOCAL_WEBSITE_DIR) + sep)
   : new URL('../', import.meta.url)
 const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'))
-const downloadBase = 'https://github.com/yxl-lab/groklocal/releases/download/v' + version + '/'
+const repository = 'https://github.com/yxl-lab/groklocal'
+const downloadBase = repository + '/releases/download/v' + version + '/'
 const appZip = downloadBase + 'groklocal-mac-arm64.zip'
 const tour = ['group', 'create', 'desktop', 'approval', 'routine', 'local', 'byok', 'consent']
 const highlights = ['groups', 'assistants', 'approval', 'routines']
@@ -127,6 +128,16 @@ try {
       assert.equal(await direct.getAttribute('href'), appZip)
       assert.ok(await direct.isVisible())
     }
+    const repoLink = page.locator('.hero .cta .source')
+    assert.equal(await repoLink.getAttribute('href'), repository)
+    assert.match(await repoLink.innerText(), zh ? /GitHub 源码/ : /View on GitHub/)
+    const downloadBox = await page.locator('.hero [data-download]').boundingBox()
+    const repoBox = await repoLink.boundingBox()
+    assert.ok(repoBox.height >= 44 && repoBox.y + repoBox.height <= page.viewportSize().height)
+    assert.equal(repoBox.y, downloadBox.y)
+    assert.equal(repoBox.height, downloadBox.height)
+    assert.ok(repoBox.x > downloadBox.x + downloadBox.width)
+    await repoLink.click({ trial: true })
     assert.equal(await page.locator('[data-sums]').getAttribute('href'), downloadBase + 'SHA256SUMS')
     assert.equal(await page.locator('.language').getAttribute('translate'), 'no')
     // The offline ZIP and the GitHub README should tell the same story in each language.
@@ -235,7 +246,7 @@ try {
     assert.notEqual(await page.locator('html').getAttribute('lang'), initialLanguage)
     assert.match(page.url(), /assistant=atlas#examples$/)
     assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
-    await page.locator('.cta .jump').click()
+    await page.locator('.hero .jump').click()
     assert.match(page.url(), /#install$/)
     await page.locator('#install a[href="#byok"]').click()
     assert.match(page.url(), /#byok$/)
@@ -257,6 +268,7 @@ try {
     await staticPage.goto(new URL(file, root).href)
     assert.equal(await staticPage.getByRole('article').count(), 4)
     assert.equal(await staticPage.locator('.hero [data-download]').getAttribute('href'), appZip)
+    assert.equal(await staticPage.locator('.hero .source').getAttribute('href'), repository)
     assert.equal(await staticPage.locator('#assistants .screen').isVisible(), true)
     assert.equal(await staticPage.locator('.screen > img').count(), tour.length)
     await staticPage.locator('.hero a[href="#byok"]').click()
