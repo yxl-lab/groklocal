@@ -47,6 +47,27 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end()
   }
 })
+async function checkStickySource(page) {
+  const link = page.locator('header .github')
+  assert.equal(await link.getAttribute('href'), repository)
+  assert.match(await link.getAttribute('aria-label'), /GitHub/)
+  // Check the actual hit target before Playwright can scroll it into view.
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  const hit = await link.evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect()
+    return window.scrollY > 0 && el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  })
+  assert.ok(hit, 'GitHub link remains clickable at the bottom of the page')
+  const icon = await link.boundingBox()
+  const download = await page.locator('header [data-download]').boundingBox()
+  const brand = await page.locator('header .brand').boundingBox()
+  assert.ok(icon.width >= 40 && icon.height >= 40)
+  assert.ok(icon.x + icon.width <= download.x)
+  for (const other of [brand, download]) {
+    assert.ok(Math.abs(icon.y + icon.height / 2 - other.y - other.height / 2) < 1)
+  }
+}
+
 const browser = await chromium.launch({ channel: process.env.WEB_BROWSER || 'chrome' })
 try {
   await new Promise((resolve, reject) => server.on('error', reject).listen(0, '127.0.0.1', resolve))
@@ -255,6 +276,7 @@ try {
       if (!(await item.evaluate((el) => el.open))) await item.locator('summary').click()
     }
     assert.equal(await page.locator('details[open]').count(), 9)
+    await checkStickySource(page)
     assert.equal(await overflow(), false)
     assert.deepEqual(errors, [])
     results.push([width, scheme, initialLanguage])
@@ -276,6 +298,7 @@ try {
     assert.equal(await staticPage.locator('.providers').isVisible(), true)
     await staticPage.locator('nav a[href="#install"]').click()
     assert.equal(await staticPage.locator('[data-release]').isVisible(), true)
+    await checkStickySource(staticPage)
   }
   await staticPage.close()
   console.log('Website smoke checks passed', results, 'plus both pages with JavaScript disabled')
